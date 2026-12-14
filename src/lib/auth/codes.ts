@@ -1,5 +1,5 @@
 /**
- * Gast-Codes pro Haushalt: Format `WORT-1234` (z. B. `SONNE-4821`).
+ * Gast-Codes pro Haushalt: Format `WORT-12345` (z. B. `SONNE-48217`).
  *
  * - Erzeugung mit CSPRNG (`crypto.randomInt`).
  * - Eingabe tolerant (Groß/Klein, Leerzeichen, Bindestrich, O/0 und I/L/1 vertauscht,
@@ -25,12 +25,12 @@ export { GUEST_CODE_WORDS };
  * Postleitzahl“). Nur ändern, BEVOR Codes gedruckt/verteilt werden – Codes mit anderer
  * Ziffernzahl werden danach von `normalizeGuestCode` abgelehnt.
  */
-export const GUEST_CODE_DIGITS = 4;
+export const GUEST_CODE_DIGITS = 5;
 
 const WORD_SET: ReadonlySet<string> = new Set(GUEST_CODE_WORDS);
 const DIGIT_MOD = 10 ** GUEST_CODE_DIGITS;
 
-/** Erzeugt einen neuen Code `WORT-1234` (kanonische Form). */
+/** Erzeugt einen neuen Code `WORT-12345` (kanonische Form). */
 export function generateGuestCode(): string {
   const word = GUEST_CODE_WORDS[randomInt(GUEST_CODE_WORDS.length)];
   const digits = String(randomInt(DIGIT_MOD)).padStart(GUEST_CODE_DIGITS, "0");
@@ -75,7 +75,7 @@ function correctWord(word: string): string | null {
 const UMLAUTS: Record<string, string> = { Ä: "AE", Ö: "OE", Ü: "UE", ß: "SS", ẞ: "SS" };
 
 /**
- * Bringt eine Eingabe in die kanonische Form `WORT-1234` oder gibt `null` zurück.
+ * Bringt eine Eingabe in die kanonische Form `WORT-12345` oder gibt `null` zurück.
  *
  * Toleriert: Groß/Klein, Leerzeichen, fehlende/andere Trennzeichen (–, _, ., /),
  * Ziffern vor dem Wort, O↔0 und I/L↔1 an der falschen Stelle, Umlaute, sowie genau
@@ -91,7 +91,7 @@ export function normalizeGuestCode(input: string): string | null {
   s = s.replace(/[^A-Z0-9]/g, "");
 
   const n = GUEST_CODE_DIGITS;
-  // Usual order "SONNE4821"; fall back to digits first ("4821 SONNE").
+  // Usual order "SONNE48217"; fall back to digits first ("48217 SONNE").
   return canonicalize(s.slice(0, -n), s.slice(-n)) ?? canonicalize(s.slice(n), s.slice(0, n));
 }
 

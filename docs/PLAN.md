@@ -34,8 +34,8 @@ Browser ──► Vercel (Next.js 16)
 ```
 
 ### Login-Konzept
-- **Gast-Code:** `WORT-1234` (deutsches Wort aus kuratierter Liste, 4 Ziffern), z. B. `SONNE-4821`. Eingabe tolerant: Groß/klein egal, Leerzeichen/Bindestrich egal. Ca. 2 Mio. Kombinationen + Rate-Limiting.
-- **QR-Code:** `https://<domain>/l#SONNE-4821` → Seite liest den Code aus dem `#`-Teil (gelangt nicht in Server-Logs) und loggt automatisch ein. Admin kann alle QR-Codes als **Druckbogen (PDF/Druckansicht)** erzeugen.
+- **Gast-Code:** `WORT-12345` (deutsches Wort aus kuratierter Liste, 4 Ziffern), z. B. `SONNE-48217`. Eingabe tolerant: Groß/klein egal, Leerzeichen/Bindestrich egal. Ca. 2 Mio. Kombinationen + Rate-Limiting.
+- **QR-Code:** `https://<domain>/l#SONNE-48217` → Seite liest den Code aus dem `#`-Teil (gelangt nicht in Server-Logs) und loggt automatisch ein. Admin kann alle QR-Codes als **Druckbogen (PDF/Druckansicht)** erzeugen.
 - **Admin-Login:** eigenes Feld auf `/admin/login`, persönliches langes Passwort je Admin (scrypt-Hash).
 - **Speicherung:** Codes nur als HMAC-SHA256 (mit geheimem Pepper) → auch bei Datenleck nicht lesbar. Klartext-Code nur bei Erzeugung sichtbar bzw. verschlüsselt für den Druckbogen.
 - **Sitzung:** zufälliges Token im `httpOnly`-Cookie, in DB gespeichert (widerrufbar, z. B. Code neu erzeugen → alte Sitzungen ungültig). Gäste 180 Tage, Admins 14 Tage.
@@ -112,3 +112,15 @@ Hinweis: Subagenten können selbst keine weiteren Agenten starten. Die **Koordin
 | Code wird erraten | 2 Mio. Kombinationen, Rate-Limit, Hash-Speicherung, Codes neu erzeugbar |
 | Gast verliert Code | Admin kann Code anzeigen/neu erzeugen und QR neu drucken |
 | Gratis-Konditionen ändern sich | Export-Funktion (JSON/CSV), Drizzle erlaubt DB-Wechsel |
+
+## 8. Entscheidungen (14.12.2026)
+| Thema | Entscheidung |
+|---|---|
+| Code-Format | `WORT-12345` (5 Ziffern) |
+| Admin-Login | Benutzername + persönliches Passwort je Admin |
+| Löschfristen | Zusagen/Allergien/Gästeliste 3 Monate nach der Hochzeit; Fotos/Blog 12 Monate; Lösch-Funktion im Admin |
+| Catering-Export | beide: mit Namen und anonym (Anzahl je Allergie/Essen) |
+| Allergien für Haushaltsmitglieder | erlaubt, mit einer Einwilligung pro Haushalt (Pflicht, wenn Allergien eingetragen werden) |
+| Impressum | minimales Impressum, Name/Kontakt als Platzhalter (im Admin pflegbar) |
+| Erst-Einrichtung | `/admin/setup` nur solange kein Admin existiert, zusätzlich `ADMIN_SETUP_TOKEN` |
+| Paarfoto | nicht im Repo; Upload im Admin, Anzeige nur nach Login |

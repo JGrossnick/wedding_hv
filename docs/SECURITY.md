@@ -60,7 +60,7 @@ kann. `src/lib/dal.ts` und alle Module mit DB-Zugriff **MÜSSEN** `import "serve
 
 ## 3. Gast-Code-Format, Entropie und Grenzwerte
 
-Format `WORT-1234`: 416 Wörter × 10.000 = **4,16 Mio. Kombinationen (≈ 22 Bit)**.
+Format `WORT-12345`: 416 Wörter × 10.000 = **4,16 Mio. Kombinationen (≈ 22 Bit)**.
 Gültig sind ca. **60** Codes (ein Code pro Haushalt).
 
 Erwartete Rateversuche bis 50 % Trefferwahrscheinlichkeit für *irgendeinen* gültigen Code:
@@ -87,7 +87,7 @@ Bewertung:
 - Mit 4 Ziffern reicht ein mehrtägiger verteilter Angriff für eine 50-%-Chance. Für eine private
   Hochzeitsseite ist ein solcher gezielter Aufwand unwahrscheinlich, aber nicht ausgeschlossen.
 
-**Empfehlung: 5 Ziffern (`SONNE-48217`).** Begründung: Faktor 10 mehr Sicherheit (25 Tage statt
+**Empfehlung: 5 Ziffern (`SONNE-482177`).** Begründung: Faktor 10 mehr Sicherheit (25 Tage statt
 2,5 Tage gegen verteilte Angreifer), aber nur eine Ziffer mehr – und fünfstellige Zahlen kennt in
 Deutschland jede:r von der **Postleitzahl**. Ein zweites Wort oder mehr Ziffern wären für ältere
 Gäste spürbar schwerer. Umstellung: `GUEST_CODE_DIGITS = 5` in `codes.ts` – **nur bevor** Codes gedruckt
@@ -98,7 +98,7 @@ fehlende Trennzeichen, Ziffern zuerst, O↔0 und I/L↔1, Umlaute, **ein Tippfeh
 automatisch korrigiert (Wortliste hat paarweise Abstand ≥ 2; das senkt die Entropie nicht, weil jede
 Eingabe weiterhin genau einem Listen-Code entspricht). Eingabefeld: `inputmode="text"`,
 `autocapitalize="characters"`, `autocomplete="off"`, `autocorrect="off"`, `spellcheck="false"`,
-große Schrift, Beispiel „z. B. SONNE-4821“ als Hilfetext, nicht als Platzhalter.
+große Schrift, Beispiel „z. B. SONNE-48217“ als Hilfetext, nicht als Platzhalter.
 
 ---
 
@@ -128,9 +128,9 @@ Browser                     Server Action loginWithCode            DB
   **bitte beim Deployment verifizieren**). Lokal/fehlend → `"unknown"`.
 - `login_attempts` bei jedem Login-Aufruf aufräumen: Einträge älter als 24 h löschen.
 
-### 4.2 Gast per QR-Code (`/l#SONNE-4821`)
+### 4.2 Gast per QR-Code (`/l#SONNE-48217`)
 ```
-Kamera-App öffnet https://<domain>/l#SONNE-4821   (Fragment wird NICHT an den Server gesendet)
+Kamera-App öffnet https://<domain>/l#SONNE-48217   (Fragment wird NICHT an den Server gesendet)
   /l liefert statische Client-Seite ──► liest location.hash
      ──► history.replaceState(null, "", "/l")    (Code sofort aus Adresszeile/Verlauf entfernen)
      ──► ruft dieselbe Server Action loginWithCode(code) auf (POST, gleiche Regeln wie 4.1)

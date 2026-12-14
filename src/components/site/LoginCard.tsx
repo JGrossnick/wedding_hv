@@ -70,7 +70,7 @@ export function LoginCard({
               spellCheck={false}
               inputMode="text"
               enterKeyHint="go"
-              placeholder="z. B. SONNE-4821"
+              placeholder="z. B. SONNE-48217"
               className="min-h-16 text-center font-semibold tracking-[0.2em] uppercase placeholder:font-normal placeholder:tracking-[0.08em] placeholder:normal-case sm:text-xl"
             />
           )}
