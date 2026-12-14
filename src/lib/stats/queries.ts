@@ -245,8 +245,16 @@ export async function getDietDistributionByEvent(db: Database): Promise<EventDie
 }
 
 // ---------------------------------------------------------------------------
-// 4. Allergienliste (nur Gäste mit mindestens einer Zusage)
+// 4. Allergienliste (nur Gäste mit mindestens einer Zusage UND erteilter Einwilligung)
 // ---------------------------------------------------------------------------
+/**
+ * Allergien sind Gesundheitsdaten (Art. 9 DSGVO). Sie werden in Statistiken und Exporten nur
+ * gezeigt, wenn der Haushalt eingewilligt hat (`household_responses.allergy_consent_at`).
+ * Ohne Einwilligung sollten zwar gar keine Allergien gespeichert sein (Zusage-Action), der
+ * Filter sichert aber auch Altdaten und Admin-Eingaben ab.
+ */
+export const hasAllergyConsent = sql<boolean>`${householdResponses.allergyConsentAt} is not null`;
+
 export interface AllergyEntry {
   guestId: number;
   householdName: string;
@@ -276,8 +284,13 @@ export async function getAllergyList(db: Database): Promise<AllergyEntry[]> {
       .innerJoin(events, eventJoin)
       .leftJoin(rsvps, rsvpJoin)
     .innerJoin(households, eq(households.id, guests.householdId))
+    .innerJoin(householdResponses, eq(householdResponses.householdId, guests.householdId))
     .where(
-      and(eq(rsvps.status, "zugesagt"), sql`length(trim(coalesce(${guests.allergies}, ''))) > 0`),
+      and(
+        eq(rsvps.status, "zugesagt"),
+        hasAllergyConsent,
+        sql`length(trim(coalesce(${guests.allergies}, ''))) > 0`,
+      ),
     )
     .orderBy(
       asc(households.displayName),
@@ -368,7 +381,10 @@ export interface GuestListRow {
   isChild: boolean;
   isCompanion: boolean;
   diet: Diet;
+  /** Nur mit Einwilligung des Haushalts, sonst leer. */
   allergies: string;
+  /** Einwilligung des Haushalts in die Verarbeitung von Allergie-Angaben liegt vor. */
+  allergyConsent: boolean;
   /** Status je Programmpunkt, gleiche Reihenfolge wie `events`. */
   statuses: GuestEventStatus[];
   message: string;
@@ -393,6 +409,7 @@ export async function getGuestList(db: Database): Promise<GuestList> {
         isCompanion: guests.isCompanion,
         diet: guests.diet,
         allergies: guests.allergies,
+        allergyConsentAt: householdResponses.allergyConsentAt,
         message: householdResponses.message,
       })
       .from(guests)
@@ -417,7 +434,8 @@ export async function getGuestList(db: Database): Promise<GuestList> {
       isChild: g.isChild,
       isCompanion: g.isCompanion,
       diet: g.diet,
-      allergies: (g.allergies ?? "").trim(),
+      allergies: g.allergyConsentAt ? (g.allergies ?? "").trim() : "",
+      allergyConsent: g.allergyConsentAt !== null,
       message: (g.message ?? "").trim(),
       statuses: eventRows.map((e): GuestEventStatus =>
         invited.has(`${g.householdId}:${e.id}`)

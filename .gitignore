@@ -50,3 +50,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# lokaler Foto-Speicher (Fallback ohne Vercel Blob)
+/.data/

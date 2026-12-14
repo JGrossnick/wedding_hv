@@ -49,6 +49,8 @@ export type SiteInfo = {
   rsvpDeadline: string;
   contactEmail: string;
   photoUploadsEnabled: boolean;
+  /** Paarfoto für den Torbogen (0 = keins). Anzeige nur, wenn freigegeben. */
+  heroPhotoId: number;
 };
 
 /** Anzeige-Infos (Namen, Datum, Ort, Frist) – nur mit Sitzung. */
@@ -63,6 +65,7 @@ export async function getSiteInfo(): Promise<SiteInfo> {
     rsvpDeadline: s.rsvp_deadline,
     contactEmail: s.contact_email,
     photoUploadsEnabled: s.photo_uploads_enabled,
+    heroPhotoId: s.hero_photo_id,
   };
 }
 

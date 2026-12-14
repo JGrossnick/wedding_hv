@@ -94,11 +94,29 @@ export const SETTINGS = {
     schema: int(100 * 1024, 50 * MiB),
     default: String(15 * MiB),
   },
-  /** Längste Bildkante nach dem Verkleinern (Pixel). */
+  /** Längste Bildkante des gespeicherten Fotos nach dem Verkleinern (Pixel, Server: höchstens 2048). */
   photo_max_dimension: {
     label: "Maximale Bildkante nach Verkleinerung (px)",
-    schema: int(640, 6000),
-    default: "2048",
+    schema: int(640, 2048),
+    default: "1600",
+  },
+  /** Paarfoto im Torbogen der Startseite (ID eines freigegebenen Fotos; 0 = Platzhalter). */
+  hero_photo_id: {
+    label: "Paarfoto auf der Startseite (Foto-Nummer, 0 = keins)",
+    schema: int(0, 1_000_000_000),
+    default: "0",
+  },
+  /**
+   * Adresse der Website für QR-Codes und Druckbogen, z. B. „https://hochzeit.example.org“.
+   * Leer = automatisch (Vercel-Produktionsadresse bzw. aufgerufene Adresse).
+   */
+  public_url: {
+    label: "Adresse der Website für QR-Codes (leer = automatisch)",
+    schema: z.union([
+      z.literal(""),
+      z.url({ protocol: /^https?$/, message: "Bitte eine vollständige Adresse mit https:// angeben." }),
+    ]),
+    default: "",
   },
 } as const satisfies Record<string, SettingDefinition>;
 

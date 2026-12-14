@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // Fotos werden im Browser auf ≤ 2048 px verkleinert (meist < 1,5 MB). 4 MB liegt unter dem
+      // Request-Limit der Vercel-Functions (4,5 MB); der Server prüft zusätzlich selbst.
+      bodySizeLimit: "4mb",
+    },
+  },
   serverExternalPackages: ["@libsql/client", "sharp"],
   turbopack: {
     rules: {

@@ -43,8 +43,14 @@ import { submitRsvp } from "./actions";
 
 const INITIAL: RsvpActionState = { status: "idle" };
 
-export function RsvpForm({ view }: { view: RsvpView }) {
-  const [state, formAction, pending] = useActionState(submitRsvp, INITIAL);
+type RsvpAction = (prev: RsvpActionState, formData: FormData) => Promise<RsvpActionState>;
+
+/**
+ * `action`: Standard ist die Gast-Action; der Admin-Bereich übergibt eine an den Haushalt
+ * gebundene Admin-Action (gleiche Regeln, ohne Frist).
+ */
+export function RsvpForm({ view, action = submitRsvp, note }: { view: RsvpView; action?: RsvpAction; note?: string }) {
+  const [state, formAction, pending] = useActionState(action, INITIAL);
   const statusRef = useRef<HTMLDivElement>(null);
 
   // Nach jeder Antwort des Servers den Hinweis fokussieren (Screenreader + Tastatur).
@@ -95,7 +101,7 @@ export function RsvpForm({ view }: { view: RsvpView }) {
           <Button type="submit" size="lg" loading={pending} loadingLabel="Wird gespeichert …">
             Antwort speichern
           </Button>
-          <p className="text-sm text-ink-muted">Du kannst deine Antwort bis zur Frist jederzeit ändern.</p>
+          <p className="text-sm text-ink-muted">{note ?? "Du kannst deine Antwort bis zur Frist jederzeit ändern."}</p>
         </div>
       </form>
     </div>

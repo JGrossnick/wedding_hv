@@ -6,7 +6,7 @@ import { RsvpSummary } from "@/components/content/RsvpSummary";
 import { EventCard, Hero, PostCard } from "@/components/site";
 import { Button, Card, Container, SectionTitle } from "@/components/ui";
 import { db } from "@/db/client";
-import { getPage, getProgramForViewer, getPublishedPosts, getSiteInfo } from "@/lib/content";
+import { filterApprovedPhotoIds, getPage, getProgramForViewer, getPublishedPosts, getSiteInfo } from "@/lib/content";
 import { requireViewer, type Viewer } from "@/lib/dal";
 import { isAfterDeadline } from "@/lib/rsvp/rules";
 import { loadRsvpView, summarizeRsvp } from "@/lib/rsvp/store";
@@ -32,6 +32,7 @@ async function HomeContent() {
     getPublishedPosts(3),
   ]);
   const rsvp = viewer.kind === "guest" ? await loadRsvpView(db, viewer.householdId) : null;
+  const heroApproved = info.heroPhotoId > 0 && (await filterApprovedPhotoIds([info.heroPhotoId])).has(info.heroPhotoId);
   const closed = isAfterDeadline(new Date(info.rsvpDeadline), new Date());
   const hasRsvpEvents = rsvp !== null && rsvp.events.length > 0;
   const status = closed ? "closed" : rsvp?.submittedAt ? "answered" : "open";
@@ -43,6 +44,16 @@ async function HomeContent() {
         date={info.weddingDate}
         location={info.weddingPlace}
         arcLabel={info.siteTitle}
+        photo={
+          heroApproved ? (
+            // eslint-disable-next-line @next/next/no-img-element -- geschützte Route, kein Optimierer
+            <img
+              src={`/api/fotos/${info.heroPhotoId}`}
+              alt={`Foto von ${info.coupleNames}`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : undefined
+        }
         rsvp={hasRsvpEvents ? { deadline: info.rsvpDeadline, status } : undefined}
       />
 

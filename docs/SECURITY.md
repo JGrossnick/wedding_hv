@@ -454,3 +454,34 @@ Bewusste Abweichungen der Implementierung von dieser Spezifikation (Next-Doku ha
    Begleitungen/Kinder; nur diese darf der Haushalt umbenennen/entfernen) und
    `household_responses.allergy_consent_at` (Einwilligung Art. 9 DSGVO, eine pro Haushalt;
    Pflicht, sobald eine Allergie angegeben ist). Migration `drizzle/0001_rsvp_household_fields.sql`.
+
+## Abweichungen (Umsetzung Phase 2b)
+
+1. **Sitzungsverlängerung (ersetzt Punkt 7 oben):** `renewCurrentSession()` läuft jetzt in allen
+   schreibenden Gast-Actions (Zusage, Blog speichern/löschen, Foto hochladen/löschen).
+2. **Lokaler Speicher-Fallback:** `src/lib/storage/` kapselt put/get/del. Ohne `BLOB_READ_WRITE_TOKEN`
+   und ohne `BLOB_STORE_ID` werden Fotos nach `.data/blob/` (gitignored) geschrieben; auf Vercel
+   (`VERCEL` gesetzt) ohne Blob-Zugang wird stattdessen ein Fehler geworfen. Pfade sind auf
+   `photos/<uuid>(-thumb).webp` beschränkt (kein Path-Traversal).
+3. **Upload-Größe:** `serverActions.bodySizeLimit = "4mb"` (Vercel-Limit 4,5 MB). Der Browser
+   verkleinert per Canvas auf ≤ 2048 px (kein Zusatzpaket); der Server prüft Magic Bytes, begrenzt auf
+   min(`upload_max_bytes`, ~4 MB) und 50 MP, kodiert mit sharp neu (WebP, lange Kante
+   `photo_max_dimension` – Standard 1600, max. 2048 – plus Thumbnail 480) **ohne Metadaten** (EXIF/GPS
+   entfernt). Rate-Limit: 30 Uploads/h pro Haushalt, 300/h pro Admin. Speicherlimit
+   `photo_storage_limit_bytes` wird vor und nach der Verarbeitung geprüft.
+4. **Freigabe:** Admin-Uploads sind sofort `freigegeben`; Gast-Uploads `ausstehend`, außer
+   `photos_require_approval` ist aus. Gäste löschen nur eigene Fotos (inkl. Blob).
+5. **Neue Einstellungen:** `hero_photo_id` (nur freigegebene Fotos werden angezeigt; wird beim Löschen
+   des Fotos zurückgesetzt) und `public_url` (Basis-URL für QR-Codes; sonst
+   `VERCEL_PROJECT_PRODUCTION_URL`, sonst Host-Header).
+6. **Codes:** Druck-Klartext AES-GCM mit Haushalts-ID als AAD. „Neuer Code“ ersetzt Hash/Hinweis/
+   Druckwert, erhöht `households.version` und löscht alle Sitzungen des Haushalts in **einer**
+   Transaktion. QR-Codes werden serverseitig als SVG erzeugt und als data-URI-`<img>` eingebunden
+   (kein `dangerouslySetInnerHTML`); der Code steht nur im Fragment `/l#CODE`.
+7. **Markdown-Vorschau** wird per Server Action gerendert (gleiche `react-markdown`-Pipeline wie die
+   Anzeige, ohne rohes HTML); Titelbilder nur aus freigegebenen Fotos.
+8. **Admins:** Deaktivieren nie für sich selbst und nie für den letzten aktiven Admin; Deaktivieren und
+   Passwortwechsel löschen die betroffenen (bzw. alle anderen eigenen) Sitzungen; Audit-Log-Einträge
+   `admin.disable/enable/password_change`, `sessions.logout_all_guests`.
+9. **Ohne JavaScript:** Admin-Formulare nutzen `useActionState` mit `onSubmit`; ohne JS funktionieren
+   sie nicht (bewusst, Verwaltung nur für das Brautpaar).

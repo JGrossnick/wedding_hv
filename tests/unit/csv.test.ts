@@ -55,6 +55,7 @@ describe("guestListToCsv", () => {
           isCompanion: false,
           diet: "kinder",
           allergies: 'Nüsse; "Spuren"',
+          allergyConsent: true,
           statuses: ["nicht eingeladen", "zugesagt"],
           message: "Wir kommen!\nBis bald",
         },
@@ -62,14 +63,16 @@ describe("guestListToCsv", () => {
     });
     const lines = csv.slice(1).split("\r\n");
     expect(lines[0]).toBe(
-      "Haushalt;Vorname;Nachname;Kind;Begleitung;Essen;Allergien/Unverträglichkeiten;Standesamt;Feier;Nachricht des Haushalts",
+      "Haushalt;Vorname;Nachname;Kind;Begleitung;Essen;Allergien/Unverträglichkeiten;Einwilligung Allergien;Standesamt;Feier;Nachricht des Haushalts",
     );
     expect(lines[1]).toBe(
-      'Familie Ößterlé;Lena;Ößterlé;ja;nein;Kindermenü;"Nüsse; ""Spuren""";nicht eingeladen;zugesagt;"Wir kommen!\nBis bald"',
+      'Familie Ößterlé;Lena;Ößterlé;ja;nein;Kindermenü;"Nüsse; ""Spuren""";ja;nicht eingeladen;zugesagt;"Wir kommen!\nBis bald"',
     );
   });
 
   it("baut einen Dateinamen mit Datum", () => {
     expect(guestListFilename(new Date("2027-05-01T10:00:00Z"))).toBe("gaesteliste-2027-05-01.csv");
+    // Datum in Berliner Ortszeit: 23:30 UTC am 30.04. ist schon der 01.05.
+    expect(guestListFilename(new Date("2027-04-30T23:30:00Z"))).toBe("gaesteliste-2027-05-01.csv");
   });
 });

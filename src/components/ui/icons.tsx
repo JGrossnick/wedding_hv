@@ -166,6 +166,37 @@ export const HomeIcon = (p: IconProps) => (
     <path d="M4 11l8-6.5 8 6.5M6 9.5V19.5h12V9.5" />
   </Svg>
 );
+export const TrashIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" />
+  </Svg>
+);
+export const ArrowUpIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 19V5M6.5 10.5L12 5l5.5 5.5" />
+  </Svg>
+);
+export const ArrowDownIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M6.5 13.5L12 19l5.5-5.5" />
+  </Svg>
+);
+export const PlusIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+export const PrinterIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 9V4h10v5M7 17H5a1 1 0 01-1-1v-6a1 1 0 011-1h14a1 1 0 011 1v6a1 1 0 01-1 1h-2" />
+    <path d="M7 14h10v6H7z" />
+  </Svg>
+);
+export const RefreshIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M19.5 12a7.5 7.5 0 01-13.2 4.9M4.5 12a7.5 7.5 0 0113.2-4.9M18 3.5v4h-4M6 20.5v-4h4" />
+  </Svg>
+);
 
 /** Ladeindikator; dreht sich nur ohne `prefers-reduced-motion`. */
 export const SpinnerIcon = ({ className, ...p }: IconProps) => (

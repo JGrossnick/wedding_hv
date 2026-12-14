@@ -74,11 +74,36 @@ Ohne Beziehungen: `pages` (slug PK), `settings` (key PK), `login_attempts`, `aud
 
 - Gezählt werden nur Kombinationen Gast × Programmpunkt mit Einladung und `rsvp_enabled = 1`.
 - Fehlende Zusage = „offen“. Erwachsene/Kinder getrennt (`is_child`).
-- Essenswünsche und Allergienliste: nur `zugesagt`. Allergien nur, wenn nach `trim` nicht leer.
+- Essenswünsche und Allergienliste: nur `zugesagt`. Allergien nur, wenn nach `trim` nicht leer **und** der Haushalt eingewilligt hat (`household_responses.allergy_consent_at`, Art. 9 DSGVO) – gilt für Dashboard, Gästeliste und Catering-Exporte (`hasAllergyConsent`).
+- Rücklauf (`dashboard.ts`): Haushalte mit Einladung = gesamt; „vollständig“ = keine offene Kombination; dazu „teilweise“/„keine“.
+- Login-Bremse: Gast-Fehlversuche (`login_attempts`, nur Fehlversuche) der letzten 15 min gegen `RATE_LIMITS.guest` (Bremse 100, Sperre 200); zusätzlich Spitze eines 15-min-Fensters in den letzten 24 h (Hinweis „Sperre war aktiv“, SECURITY.md §3).
+- Audit-Log im Dashboard: letzte 10, Akteur als Admin-/Haushaltsname aufgelöst, Aktion über Label-Tabelle (unbekannte roh).
 - „Haushalte ohne Antwort“: eingeladene Haushalte mit offenen Kombinationen (`keine` / `teilweise`); eingeladene Haushalte ohne Personen gelten als offen, bis sie absenden.
 - Speicherverbrauch: Hauptdatei + Vorschau aller Fotos, auch ausstehender/abgelehnter (bis sie gelöscht sind).
 - CSV (`csv.ts`): `;`, CRLF, UTF-8 mit BOM, Quoting nach RFC 4180, Formel-Injektion durch führendes `'` entschärft.
 
+## Export, Sicherung & Auskunft (`src/lib/stats/exports.ts`, `backup.ts`, `catering.ts`)
+
+`GET /api/admin/export/<art>` – nur Admin-Sitzung (ohne Cookie 401 durch Proxy/Handler, Gast 403), `Cache-Control: no-store`, `Content-Disposition: attachment` mit Datum (Ortszeit), jeder Download → `audit_log` (`export.download`, Entity = Dateiname).
+
+| Datei | Inhalt |
+|---|---|
+| `gaesteliste.csv` | alle Personen mit Haushalt, Kind/Begleitung, Essen, Allergien (nur mit Einwilligung) + Spalte „Einwilligung Allergien“, Status je Programmpunkt, Nachricht |
+| `catering-namentlich.csv` | je Programmpunkt die zugesagten Personen: Haushalt, Name, Kind ja/nein, Essen, Allergien (nur mit Einwilligung) |
+| `catering-anonym.csv` | je Programmpunkt Anzahlen (Erwachsene/Kinder/gesamt): Personen, je Essenswunsch, Personen mit Allergie, je Allergie-Angabe. Freitext wird an `, ; / + &`, Zeilenumbruch und „und“ zerlegt, Gruppierung case-/umlaut-insensitiv („Nüsse“ = „nuesse“) |
+| `backup.json` | alle Tabellen außer den unten genannten, Format `wedding_hv-backup` v1 |
+
+**Nicht in der Sicherung** (Begründung auch im Dateikopf von `backup.ts`): `sessions` (an Cookies gebunden; wiederhergestellt nutzlos bzw. riskant), `login_attempts` (IP-Pseudonyme, nur 24 h), `admins.password_hash` (offline angreifbar), `households.code_hash` + `encrypted_code` (Gast-Zugänge prüf-/entschlüsselbar), `rsvps.updated_by_session` (verweist auf nicht gesicherte Sitzungen). Nach einer Wiederherstellung: Admin-Passwörter neu setzen, Gast-Codes neu erzeugen. Fotodateien liegen im Blob-Store (`blob_pathname` ist enthalten).
+
+**Auskunft (Art. 15)**: `GET /api/admin/export/haushalt/<id>` → JSON mit Haushalt (ohne Hash/verschlüsselten Code), Personen, Einladungen, Zusagen, Antwort/Einwilligung, Sitzungen (ohne ID), eigenen Beiträgen, Foto-Metadaten (ohne Blob-Pfad) und Audit-Einträgen des/über den Haushalt. Audit `export.household`.
+
+## Löschfristen (`src/lib/retention/`)
+
+- `deadlines.ts` (rein): Stichtag = Kalenderdatum der Hochzeit in `settings.timezone` + 3 Monate (Planungsdaten) bzw. + 12 Monate (Fotos & Blog); fehlender Tag → Monatsletzter (30.11.2027 → 29.02.2028); fällig ab 00:00 Ortszeit.
+- `purge.ts`: (a) `purgePlanningData` – in einer Transaktion Allergien/Essen/Nachrichten/Einwilligung leeren, `rsvps` löschen, Gast-Sitzungen löschen, alle Haushalte löschen (Kaskade: Personen, Einladungen, Antworten). Gast-Beiträge/-Fotos bleiben (Autor → null). (b) `purgeMediaData` – erst Blob-Dateien (Haupt + Vorschau) über `src/lib/storage` löschen, dann in einer Transaktion `posts` und `photos`; `hero_photo_id` → `0`. Scheitert die Dateilöschung, bleibt die DB unverändert (wiederholbar).
+- Bleiben immer: `admins`, `events`, `pages`, `settings`, `audit_log`.
+- **Kein automatisches Löschen** (bewusst): Ein falsch eingetragenes oder verschobenes Hochzeitsdatum würde sonst unwiderruflich Daten vernichten. Stattdessen Hinweis im Dashboard ab Fälligkeit und Seite `/admin/einstellungen/datenschutz` mit doppelter Bestätigung (Häkchen „Sicherung heruntergeladen“ + Eingabe „LÖSCHEN“, beides serverseitig per zod geprüft), Audit `retention.purge_planning` / `retention.purge_media`.
+
 ## Seed
 
-`scripts/seed.ts` – nur lokal (`file:`) oder mit `SEED_ALLOW=1`, nie bei `VERCEL_ENV=production`. Idempotent; gibt neue Demo-Codes einmalig aus. Legt keinen Admin an.
+`scripts/seed.ts` – nur lokal (`file:`) oder mit `SEED_ALLOW=1`, nie bei `VERCEL_ENV=production`. Idempotent; gibt neue Demo-Codes einmalig aus. Legt keinen Admin an. Haushalte mit Allergie-Angaben bekommen eine Einwilligung (`allergy_consent_at`), wie es das Zusageformular verlangt.

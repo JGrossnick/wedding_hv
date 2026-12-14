@@ -194,3 +194,15 @@
     text-decoration-thickness: 2px;
   }
 }
+
+/* Druck (z. B. QR-Druckbogen /admin/codes/druck): A4, Karten zum Ausschneiden. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #ffffff;
+  }
+}

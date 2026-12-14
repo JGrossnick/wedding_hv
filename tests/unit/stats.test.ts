@@ -93,6 +93,8 @@ beforeAll(async () => {
   ]);
   await db.insert(householdResponses).values([
     { householdId: ids.h.bernd, message: "Leider nicht", submittedAt: "2027-01-01T00:00:00.000Z" },
+    // Einwilligung (Art. 9 DSGVO) nur für Familie A – Allergien anderer Haushalte bleiben verborgen.
+    { householdId: ids.h.a, allergyConsentAt: "2027-01-02T00:00:00.000Z" },
   ]);
 });
 
@@ -185,5 +187,9 @@ describe("getGuestList", () => {
     expect(byName.Carla.statuses).toEqual(["nicht eingeladen", "nicht eingeladen", "nicht eingeladen"]);
     expect(byName.Bernd.message).toBe("Leider nicht");
     expect(byName.Petra.allergies).toBe("Nüsse");
+    expect(byName.Petra.allergyConsent).toBe(true);
+    // Bernd hat keine Einwilligung → Allergie wird nicht ausgegeben
+    expect(byName.Bernd.allergies).toBe("");
+    expect(byName.Bernd.allergyConsent).toBe(false);
   });
 });

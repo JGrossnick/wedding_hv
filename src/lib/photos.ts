@@ -1,14 +1,15 @@
 /**
- * Auslieferung geschützter Fotos aus dem PRIVATEN Blob-Store (SECURITY.md §9).
+ * Auslieferung geschützter Fotos aus dem PRIVATEN Blob-Store bzw. lokal aus `.data/blob`
+ * (src/lib/storage, SECURITY.md §9).
  * Blob-Pfade/URLs verlassen den Server nie.
  */
 import "server-only";
-import { get } from "@vercel/blob";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { photos } from "@/db/schema";
 import { getSession, type Viewer } from "@/lib/dal";
+import { photoStorage } from "@/lib/storage";
 
 const idSchema = z.coerce.number().int().positive().max(1_000_000_000);
 const ALLOWED_TYPES = new Set(["image/webp", "image/jpeg"]);
@@ -48,12 +49,12 @@ export async function servePhoto(rawId: string, variant: "full" | "thumb"): Prom
 
   let blob;
   try {
-    blob = await get(pathname, { access: "private" });
+    blob = await photoStorage().get(pathname);
   } catch (error) {
     console.error("photo_fetch_failed", { photo: id.data, error: error instanceof Error ? error.name : "unknown" });
     return json(502, "unavailable");
   }
-  if (!blob || blob.statusCode !== 200) return json(404, "not_found");
+  if (!blob) return json(404, "not_found");
 
   return new Response(blob.stream, {
     headers: {

@@ -364,11 +364,15 @@ async function seedHouseholds(db: Db, eventIds: Record<EventKey, number>, fixedC
         }
       }
 
-      if (answered || h.message) {
+      // Allergien nur mit Einwilligung (Art. 9 DSGVO, eine pro Haushalt) – wie im Zusageformular.
+      const hasAllergies = h.guests.some((g) => Boolean(g.allergies?.trim()));
+      if (answered || h.message || hasAllergies) {
+        const now = new Date().toISOString();
         await tx.insert(householdResponses).values({
           householdId: household.id,
           message: h.message ?? null,
-          submittedAt: new Date().toISOString(),
+          submittedAt: answered || h.message ? now : null,
+          allergyConsentAt: hasAllergies ? now : null,
         });
       }
     });
