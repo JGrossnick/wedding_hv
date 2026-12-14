@@ -425,3 +425,32 @@ Datenschutz auf Login-Seite verlinkt.
 - [ ] Logs enthalten keine Codes, IPs, Namen, Allergien (Stichprobe Vercel-Logs nach Testlogins).
 - [ ] `npm audit --omit=dev` ohne hohe Funde; Next.js auf aktuellem Patch-Stand.
 - [ ] Löschfunktion entfernt DB-Daten **und** Blob-Dateien; Export enthält nur eigene Haushaltsdaten.
+
+---
+
+## Abweichungen (Umsetzung Phase 2a)
+
+Bewusste Abweichungen der Implementierung von dieser Spezifikation (Next-Doku hat Vorrang):
+
+1. **Status-Codes unter Cache Components:** `notFound()`/`redirect()` innerhalb gestreamter
+   Suspense-Grenzen liefern HTTP 200 mit Not-Found-Inhalt bzw. Client-Redirect (Next-Verhalten bei
+   Streaming). Der Proxy liefert für Seiten ohne Cookie echte 307 und für `/api/*` echte 401;
+   `/api/fotos/*` prüft die Sitzung selbst (401/404 mit echtem Status).
+2. **Foto-Route:** `/api/fotos/[id]` (Vollbild) und `/api/fotos/[id]/thumb` statt `/api/foto/[id]?v=…`
+   – feste Pfade statt Query-Enum, gleiche Prüfungen und Header (`src/lib/photos.ts`).
+3. **`ADMIN_SETUP_TOKEN` ≥ 32 Zeichen** wird nur in Production erzwungen (`readSetupToken()`); lokal
+   ist `dev-setup-token` erlaubt. Ein falscher Setup-Token zählt als fehlgeschlagener Admin-Login.
+4. **`login_attempts`:** Es werden nur Fehlversuche gespeichert (`success` immer 0); erfolgreiche
+   Logins setzen den Zähler nicht zurück. Alte Einträge (> 24 h) werden beim Login gelöscht.
+5. **Client-IP:** `x-real-ip` vor dem ersten Eintrag von `x-forwarded-for`; ungültige Werte → „unknown“.
+6. **Rechte:** `requirePermission()` wirft `PermissionError` (Action liefert Fehlerzustand) statt
+   `forbidden()` (experimentell). Admin-Login per `admins.name` (case-insensitiv eindeutig) statt
+   `username`; `Viewer.displayName` = `admins.name`.
+7. **Sitzungsverlängerung:** `renewCurrentSession()` (statt `withSessionRenewal(viewer)`) wird bisher
+   nur in der Zusage-Action aufgerufen; abgelaufene Sitzungen werden beim Login aufgeräumt, nicht beim Lesen.
+8. **Partial Prefetching:** `cookies()` kann beim Runtime-Prerender aufgelöst werden; die DAL ruft
+   danach `await io()` auf, damit Sitzungsprüfung (Zeitvergleich + DB) nie im Prerender läuft.
+9. **Datenmodell:** neue Spalten `guests.added_by_household` (vom Haushalt selbst angelegte
+   Begleitungen/Kinder; nur diese darf der Haushalt umbenennen/entfernen) und
+   `household_responses.allergy_consent_at` (Einwilligung Art. 9 DSGVO, eine pro Haushalt;
+   Pflicht, sobald eine Allergie angegeben ist). Migration `drizzle/0001_rsvp_household_fields.sql`.

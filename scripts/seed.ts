@@ -8,6 +8,11 @@
  * Artikel (gleicher Slug) und Haushalte (gleicher Anzeigename) bleiben unverändert.
  * Gast-Codes werden nur für NEU angelegte Haushalte erzeugt und einmalig ausgegeben.
  * Es wird kein Admin angelegt – das erste Admin-Passwort entsteht über die Einrichtungsseite.
+ *
+ *   SEED_FIXED_CODES=1 npm run db:seed      # feste, bekannte Test-Codes (nur file:-DBs, z. B. E2E)
+ *
+ * Die festen Codes stehen unten bei den Demo-Haushalten (`fixedCode`) und sind NUR für lokale
+ * Test-Datenbanken gedacht – das Skript verweigert sie für entfernte Datenbanken.
  */
 import { createClient } from "@libsql/client";
 import { eq } from "drizzle-orm";
@@ -183,6 +188,8 @@ interface DemoGuest {
 
 interface DemoHousehold {
   displayName: string;
+  /** Bekannter Code für E2E-Tests (nur mit SEED_FIXED_CODES=1 und file:-DB). */
+  fixedCode: string;
   canPost?: boolean;
   canUpload?: boolean;
   maxCompanions?: number;
@@ -195,6 +202,7 @@ interface DemoHousehold {
 const HOUSEHOLDS: DemoHousehold[] = [
   {
     displayName: "Familie Beispiel",
+    fixedCode: "SONNE-10001",
     childrenAllowed: true,
     invitedTo: ["standesamt", "feier", "brunch"],
     guests: [
@@ -205,6 +213,7 @@ const HOUSEHOLDS: DemoHousehold[] = [
   },
   {
     displayName: "Anna Muster mit Begleitung",
+    fixedCode: "BLUME-20002",
     maxCompanions: 1,
     invitedTo: ["feier", "brunch"],
     message: "Wir freuen uns sehr! Gibt es eine Kinderbetreuung? (Demo-Nachricht)",
@@ -222,6 +231,7 @@ const HOUSEHOLDS: DemoHousehold[] = [
   },
   {
     displayName: "Trauzeugen-WG",
+    fixedCode: "STERN-30003",
     canPost: true,
     canUpload: true,
     invitedTo: ["standesamt", "feier", "brunch"],
@@ -241,7 +251,15 @@ const HOUSEHOLDS: DemoHousehold[] = [
     ],
   },
   {
+    displayName: "Ben Beispiel",
+    fixedCode: "APFEL-50005",
+    maxCompanions: 1,
+    invitedTo: ["feier"],
+    guests: [{ firstName: "Ben", lastName: "Beispiel" }],
+  },
+  {
     displayName: "Oma Erika",
+    fixedCode: "WOLKE-40004",
     invitedTo: ["feier"],
     guests: [
       {
@@ -287,7 +305,7 @@ async function seedEvents(db: Db): Promise<Record<EventKey, number>> {
   return ids;
 }
 
-async function seedHouseholds(db: Db, eventIds: Record<EventKey, number>) {
+async function seedHouseholds(db: Db, eventIds: Record<EventKey, number>, fixedCodes: boolean) {
   const created: { displayName: string; code: string }[] = [];
   for (const h of HOUSEHOLDS) {
     const existing = await db
@@ -297,7 +315,7 @@ async function seedHouseholds(db: Db, eventIds: Record<EventKey, number>) {
       .get();
     if (existing) continue;
 
-    const code = generateGuestCode();
+    const code = fixedCodes ? h.fixedCode : generateGuestCode();
     await db.transaction(async (tx) => {
       const [household] = await tx
         .insert(households)
@@ -362,6 +380,10 @@ async function seedHouseholds(db: Db, eventIds: Record<EventKey, number>) {
 async function main() {
   const config = databaseConfig();
   assertAllowed(config.url);
+  const fixedCodes = process.env.SEED_FIXED_CODES === "1";
+  if (fixedCodes && !config.url.startsWith("file:")) {
+    throw new Error("SEED_FIXED_CODES ist nur für lokale file:-Datenbanken erlaubt.");
+  }
   const client = createClient(config);
   const db = drizzle(client, { schema });
   const target = config.url.startsWith("file:") ? config.url : "entfernte Datenbank";
@@ -371,7 +393,7 @@ async function main() {
   await db.insert(pages).values(PAGES).onConflictDoNothing();
   await db.insert(posts).values(POSTS).onConflictDoNothing();
   const eventIds = await seedEvents(db);
-  const created = await seedHouseholds(db, eventIds);
+  const created = await seedHouseholds(db, eventIds, fixedCodes);
 
   if (created.length === 0) {
     console.log("[seed] Demo-Haushalte existieren bereits – keine neuen Codes.");

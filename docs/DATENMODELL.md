@@ -22,11 +22,11 @@ erDiagram
   households |o--o{ photos : "Uploader"
 
   households { int id PK; text display_name; text code_hash UK; text code_hint; text encrypted_code; bool can_post; bool can_upload; int max_companions; bool children_allowed; int version }
-  guests { int id PK; int household_id FK; text first_name; text last_name; bool is_child; bool is_companion; text diet; text allergies; int sort_order }
+  guests { int id PK; int household_id FK; text first_name; text last_name; bool is_child; bool is_companion; bool added_by_household; text diet; text allergies; int sort_order }
   events { int id PK; text title; text starts_at; text ends_at; text location_name; text address; bool rsvp_enabled; int sort_order }
   household_events { int household_id PK; int event_id PK }
   rsvps { int guest_id PK; int event_id PK; text status; text updated_by_session FK }
-  household_responses { int household_id PK; text message; text submitted_at; int version }
+  household_responses { int household_id PK; text message; text submitted_at; text allergy_consent_at; int version }
   posts { int id PK; text slug UK; text author_kind; text status; text published_at }
   photos { int id PK; text blob_pathname UK; int bytes; int thumb_bytes; text status }
   sessions { text id PK; text subject_kind; int household_id FK; int admin_id FK; text expires_at }

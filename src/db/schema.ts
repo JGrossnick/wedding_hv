@@ -144,6 +144,12 @@ export const guests = sqliteTable(
     isChild: integer("is_child", { mode: "boolean" }).notNull().default(false),
     /** Begleitperson, die nicht namentlich eingeladen war (zählt gegen max_companions). */
     isCompanion: integer("is_companion", { mode: "boolean" }).notNull().default(false),
+    /**
+     * true = vom Haushalt selbst im Zusageformular angelegt (Begleitung/Kind). Nur solche
+     * Personen darf der Gast wieder entfernen; vom Admin angelegte Personen nicht.
+     * (Bewusst ohne CHECK: ein CHECK würde beim Nachrüsten einen Tabellen-Neuaufbau erzwingen.)
+     */
+    addedByHousehold: integer("added_by_household", { mode: "boolean" }).notNull().default(false),
     diet: text("diet", { enum: DIET_OPTIONS }).notNull().default("standard"),
     /** Allergien/Unverträglichkeiten als Freitext (leer = keine). */
     allergies: text("allergies"),
@@ -279,6 +285,12 @@ export const householdResponses = sqliteTable(
     message: text("message"),
     /** Erstes Absenden des Zusageformulars; null = noch nie abgeschickt. */
     submittedAt: text("submitted_at"),
+    /**
+     * Zeitpunkt der Einwilligung (Art. 9 DSGVO) in die Verarbeitung der Allergie-Angaben –
+     * eine Einwilligung pro Haushalt; Pflicht, sobald irgendeine Allergie eingetragen ist.
+     * null = keine Einwilligung (dann dürfen im Haushalt keine Allergien gespeichert sein).
+     */
+    allergyConsentAt: text("allergy_consent_at"),
     updatedAt: updatedAt(),
     /** Wird bei jedem Speichern der Zusage +1 gesetzt; das Formular sendet die gelesene Version mit. */
     version: integer("version").notNull().default(1),
