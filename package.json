@@ -12,9 +12,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "db:reset": "rm -f local.db && npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

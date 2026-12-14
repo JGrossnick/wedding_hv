@@ -1,18 +1,196 @@
 @import "tailwindcss";
 
-/* Placeholder tokens — the Frontend Designer replaces these with the design system. */
-:root {
-  --background: #fbf9f6;
-  --foreground: #2b2724;
+/*
+ * Design-Tokens der Hochzeitswebsite.
+ *
+ * Alle Farben, Schriften, Radien und Schatten werden NUR hier festgelegt.
+ * Tailwind 4 erzeugt daraus Utilities (z. B. `bg-accent`, `text-ink-muted`,
+ * `border-line`, `font-serif`, `rounded-lg`, `shadow-card`).
+ *
+ * Palette abgeleitet von der „Save the Date“-Karte (Bordeaux, Blush, Salbei
+ * auf Weiß). Farben ändern: siehe docs/DESIGN.md („Farben an Einladungskarte
+ * anpassen“). Nach jeder Änderung Kontrast prüfen (≥ 4.5:1 für Text,
+ * ≥ 3:1 für Formularränder/Fokus).
+ *
+ * Die Standardfarben von Tailwind (gray-500, rose-300 …) sind bewusst
+ * abgeschaltet (`--color-*: initial`), damit niemand an den Tokens vorbei
+ * Farben hart codiert.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Flächen */
+  --color-bg: #fffdfc; /* Seitenhintergrund: fast Weiß, minimal warm (Karte #FEFEFE) */
+  --color-surface: #ffffff; /* Karten, Formularfelder */
+  --color-surface-muted: #f8f0f2; /* abgesetzte Bereiche, Platzhalter (Hauch Blush) */
+
+  /* Text */
+  --color-ink: #363636; /* Fließtext, Überschriften – Dunkelgrau der Karte (11.92:1 auf bg) */
+  --color-ink-muted: #5e5759; /* Hilfetexte, Metadaten (6.94:1 auf bg, 6.28:1 auf surface-muted) */
+  --color-on-accent: #ffffff; /* Text auf Akzentfläche */
+
+  /* Linien */
+  --color-line: #efe5e8; /* dekorative Trennlinien, Kartenränder */
+  --color-line-strong: #8e8487; /* Formularränder – Nicht-Text-Kontrast ≥ 3:1 (3.57:1) */
+
+  /* Akzent: Bordeaux/Beere der Karte (Namen, Datum) */
+  --color-accent: #7e3654; /* Buttons, Links, aktive Navigation (8.14:1 auf bg, 8.26:1 mit Weiß) */
+  --color-accent-strong: #652a43; /* Hover/aktiv, Fokus-Ring (10.68:1 mit Weiß) */
+  --color-accent-soft: #f7ecef; /* zarte Hinterlegung, ausgewählte Optionen (Akzenttext 7.16:1) */
+
+  /* Deko-Farben der Karte – NIE als Textfarbe (Kontrast < 3:1) */
+  --color-blush: #ead2d8; /* Blüten hell */
+  --color-blush-deep: #debac6; /* Blüten Mitte / Altrosa */
+  --color-sage: #a9b8a3; /* Blätter */
+  --color-sage-light: #c8d3c4; /* Blätter hell */
+
+  /* Salbei als lesbare Textfarbe (z. B. dezente Zweitfarbe in Badges) */
+  --color-sage-ink: #56664f; /* 6.07:1 auf bg */
+  --color-sage-soft: #eef2ec;
+
+  /* Fokus */
+  --color-focus: #652a43; /* 10.54:1 auf bg */
+
+  /* Status */
+  --color-success: #2e6b45;
+  --color-success-soft: #e8f2eb;
+  --color-warning: #7f5200;
+  --color-warning-soft: #fbf1dc;
+  --color-danger: #a3322a;
+  --color-danger-strong: #86271f;
+  --color-danger-soft: #fbeae8;
+
+  /* Schriftgrößen – Grundschrift 18 px (1.125rem), nichts unter 15 px */
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 1.12;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 1.08;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 1.04;
+
+  /* Radien – weich, aber nicht verspielt */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Schatten – sehr dezent, warmer Ton */
+  --shadow-card: 0 1px 2px rgb(43 39 36 / 0.04), 0 12px 32px -16px rgb(43 39 36 / 0.14);
+  --shadow-raised: 0 2px 4px rgb(43 39 36 / 0.05), 0 20px 48px -20px rgb(43 39 36 / 0.22);
+
+  /* Inhaltsbreiten */
+  --container-reading: 42rem;
+  --container-page: 72rem;
+
+  /* Bewegung */
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/*
+ * Schriftfamilien: die Variablen `--font-great-vibes` / `--font-cormorant` /
+ * `--font-source-sans`
+ * setzt next/font (selbst gehostet) in src/app/layout.tsx am <html>-Element.
+ * `inline`, damit Tailwind die Variable direkt referenziert.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-script: var(--font-great-vibes), "Great Vibes", cursive;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-source-sans), "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 1.125rem;
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 6rem; /* Anker nicht unter dem Sticky-Header verstecken */
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    text-wrap: balance;
+    letter-spacing: -0.005em;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  /* Einheitlicher, gut sichtbarer Fokus-Ring (WCAG 2.4.7 / 2.4.11) */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Ziel des Skip-Links bzw. programmatisch fokussierte Container */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* Bewegung reduzieren, wenn im System gewünscht */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* Fließtext-Links im Inhalt (Blog, Seiteninhalte) */
+  .prose-link,
+  .prose-content a {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color 150ms var(--ease-gentle);
+  }
+  .prose-link:hover,
+  .prose-content a:hover {
+    color: var(--color-accent-strong);
+    text-decoration-thickness: 2px;
+  }
 }

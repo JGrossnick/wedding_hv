@@ -16,5 +16,11 @@ const globalForDb = globalThis as unknown as {
 const client = globalForDb.libsql ?? createClient(databaseConfig());
 if (process.env.NODE_ENV !== "production") globalForDb.libsql = client;
 
+/*
+ * Foreign Keys: libSQL (lokal wie Turso) setzt `PRAGMA foreign_keys` standardmäßig auf ON –
+ * im Gegensatz zu klassischem SQLite. Ein explizites PRAGMA ist daher nicht nötig
+ * (und bei Turso-HTTP pro Verbindung auch nicht zuverlässig setzbar).
+ * Abgesichert durch tests/unit/db-schema.test.ts („erzwingt Foreign Keys“).
+ */
 export const db = drizzle(client, { schema });
 export type DB = typeof db;
