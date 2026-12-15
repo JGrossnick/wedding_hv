@@ -53,7 +53,7 @@ async function Editor({
         }
       />
       <PostEditor
-        key={post.updatedAt}
+        revision={post.updatedAt}
         covers={coverOptions(photos)}
         notice={sp.gespeichert ? "Der Beitrag ist gespeichert." : undefined}
         values={{

@@ -49,13 +49,16 @@ export type ParseResult =
   | { ok: true; data: RsvpSubmission }
   | { ok: false; fieldErrors: FieldErrors; message: string };
 
+const stripNul = (v: string) => v.replace(/\u0000/g, "");
+
 const FORM_INVALID = "Das Formular ist unvollständig. Bitte lade die Seite neu und versuche es noch einmal.";
 
 export function parseRsvpForm(formData: FormData): ParseResult {
   const fieldErrors: FieldErrors = {};
   const entries: [string, string][] = [];
   for (const [k, v] of formData.entries()) {
-    if (typeof v === "string") entries.push([k, v]);
+    // Nullbytes würden SQLite-Text abschneiden („Null\0Byte“ → „Null“) – vorher entfernen.
+    if (typeof v === "string") entries.push([k, stripNul(v)]);
     if (entries.length > MAX_FIELDS) return { ok: false, fieldErrors, message: FORM_INVALID };
   }
   const values = new Map(entries);

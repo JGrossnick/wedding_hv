@@ -3,6 +3,7 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import { databaseConfig } from "./config";
+import { gateLocalClient } from "./local-gate";
 
 /**
  * Single database client for the whole app.
@@ -13,7 +14,9 @@ const globalForDb = globalThis as unknown as {
   libsql?: ReturnType<typeof createClient>;
 };
 
-const client = globalForDb.libsql ?? createClient(databaseConfig());
+const config = databaseConfig();
+// Lokale SQLite-Datei: Schreibzugriffe serialisieren (SQLITE_BUSY bei parallelen Requests, src/db/local-gate.ts).
+const client = globalForDb.libsql ?? gateLocalClient(createClient(config), config.url);
 if (process.env.NODE_ENV !== "production") globalForDb.libsql = client;
 
 /*

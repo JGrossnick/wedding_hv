@@ -40,6 +40,11 @@ async function Upload() {
   }
   return (
     <div className="mt-10 flex flex-col gap-8">
+      {/* DATENSCHUTZ-ENTWURF D7 */}
+      <p className="text-base text-ink-muted">
+        Bitte lade nur Fotos hoch, mit denen die gezeigten Personen einverstanden sind. Aufnahmeort (GPS) und
+        Kameradaten entfernen wir beim Hochladen automatisch.
+      </p>
       <PhotoUploader requiresApproval={viewer.kind === "guest" && settings.photos_require_approval} />
       <div className="border-t border-line pt-6">
         <Button href="/fotos" variant="ghost">

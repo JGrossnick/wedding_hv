@@ -3,6 +3,8 @@
  * (ganzen Ordner src/app/designsystem löschen).
  */
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isDesignsystemEnabled } from "@/lib/designsystem";
 import { AdminShell } from "@/components/layout";
 import { Badge, Button, Card, Heading } from "@/components/ui";
 
@@ -20,6 +22,8 @@ const stats = [
 ];
 
 export default function AdminShellPreview() {
+  // Auch hier prüfen: Layout und Seite rendern parallel – sonst landet der Inhalt im RSC-Payload der 404.
+  if (!isDesignsystemEnabled()) notFound();
   return (
     <AdminShell coupleNames="Viviane & Hannes" adminName="Trauzeugin" logoutAction={demoAction}>
       <div className="flex flex-wrap items-end justify-between gap-4">

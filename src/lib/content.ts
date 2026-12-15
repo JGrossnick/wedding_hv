@@ -5,6 +5,9 @@
  * Die EXPORTIERTEN Funktionen prüfen zuerst die Sitzung über die DAL; erst danach rufen sie
  * NICHT exportierte `'use cache'`-Funktionen. Ausnahme: `getPublicPage` (nur Datenschutz/
  * Impressum – öffentlich laut A1).
+ * Jede `'use cache'`-Funktion bekommt als erstes Argument `cacheGuardKey()` und prüft ihn mit
+ * `assertCacheGuard()` – sonst wäre sie über ihre interne Server-Referenz-ID ohne Sitzung
+ * aufrufbar (Audit Phase 3, F1; src/lib/cache-guard.ts).
  *
  * Cache-Tags: Admin-Actions (Phase 2b) MÜSSEN nach Änderungen `updateTag(CONTENT_TAGS.x)` rufen.
  * Sicherheitsnetz: `cacheLife("minutes")` (spätestens nach ~1 min neu berechnet).
@@ -16,6 +19,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db/client";
 import { events, householdEvents, pages, photos, posts, settings } from "@/db/schema";
 import { coupleNames, resolveSettings, type Settings } from "@/db/settings-keys";
+import { assertCacheGuard, cacheGuardKey } from "./cache-guard";
 import { requireViewer, type Viewer } from "./dal";
 
 export const CONTENT_TAGS = {
@@ -34,8 +38,9 @@ export async function loadSettingsFresh(): Promise<Settings> {
   return resolveSettings(rows).settings;
 }
 
-async function cachedSettings(): Promise<Settings> {
+async function cachedSettings(guard: string): Promise<Settings> {
   "use cache";
+  assertCacheGuard(guard);
   cacheTag(CONTENT_TAGS.settings);
   cacheLife("minutes");
   return loadSettingsFresh();
@@ -56,7 +61,7 @@ export type SiteInfo = {
 /** Anzeige-Infos (Namen, Datum, Ort, Frist) – nur mit Sitzung. */
 export async function getSiteInfo(): Promise<SiteInfo> {
   await requireViewer();
-  const s = await cachedSettings();
+  const s = await cachedSettings(cacheGuardKey());
   return {
     coupleNames: coupleNames(s),
     siteTitle: s.site_title,
@@ -74,8 +79,9 @@ export async function getSiteInfo(): Promise<SiteInfo> {
 // ---------------------------------------------------------------------------
 export type PageContent = { slug: string; title: string; bodyMd: string };
 
-async function cachedPage(slug: string): Promise<PageContent | null> {
+async function cachedPage(guard: string, slug: string): Promise<PageContent | null> {
   "use cache";
+  assertCacheGuard(guard);
   cacheTag(CONTENT_TAGS.pages);
   cacheLife("minutes");
   const row = await db
@@ -88,13 +94,13 @@ async function cachedPage(slug: string): Promise<PageContent | null> {
 
 /** Öffentliche Seiten (A1): nur Datenschutz und Impressum. */
 export async function getPublicPage(slug: "datenschutz" | "impressum"): Promise<PageContent | null> {
-  return cachedPage(slug);
+  return cachedPage(cacheGuardKey(), slug);
 }
 
 /** Geschützte Seiten (z. B. „home“, „location“). */
 export async function getPage(slug: string): Promise<PageContent | null> {
   await requireViewer();
-  return cachedPage(slug);
+  return cachedPage(cacheGuardKey(), slug);
 }
 
 // ---------------------------------------------------------------------------
@@ -105,8 +111,9 @@ export type PostDetail = PostSummary & { bodyMd: string };
 
 const PUBLISHED = "veröffentlicht" as const;
 
-async function cachedPublishedPosts(limit: number): Promise<PostSummary[]> {
+async function cachedPublishedPosts(guard: string, limit: number): Promise<PostSummary[]> {
   "use cache";
+  assertCacheGuard(guard);
   cacheTag(CONTENT_TAGS.posts);
   cacheLife("minutes");
   const rows = await db
@@ -124,8 +131,9 @@ async function cachedPublishedPosts(limit: number): Promise<PostSummary[]> {
   return rows.map((r) => ({ ...r, publishedAt: r.publishedAt ?? "" }));
 }
 
-async function cachedPublishedPost(slug: string): Promise<PostDetail | null> {
+async function cachedPublishedPost(guard: string, slug: string): Promise<PostDetail | null> {
   "use cache";
+  assertCacheGuard(guard);
   cacheTag(CONTENT_TAGS.posts);
   cacheLife("minutes");
   const row = await db
@@ -145,13 +153,13 @@ async function cachedPublishedPost(slug: string): Promise<PostDetail | null> {
 
 export async function getPublishedPosts(limit = 50): Promise<PostSummary[]> {
   await requireViewer();
-  return cachedPublishedPosts(Math.min(Math.max(1, limit), 200));
+  return cachedPublishedPosts(cacheGuardKey(), Math.min(Math.max(1, limit), 200));
 }
 
 export async function getPublishedPost(slug: string): Promise<PostDetail | null> {
   await requireViewer();
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
-  return cachedPublishedPost(slug);
+  return cachedPublishedPost(cacheGuardKey(), slug);
 }
 
 // ---------------------------------------------------------------------------
@@ -168,8 +176,9 @@ export type ProgramEvent = {
   rsvpEnabled: boolean;
 };
 
-async function cachedAllEvents(): Promise<ProgramEvent[]> {
+async function cachedAllEvents(guard: string): Promise<ProgramEvent[]> {
   "use cache";
+  assertCacheGuard(guard);
   cacheTag(CONTENT_TAGS.events);
   cacheLife("minutes");
   return db
@@ -193,7 +202,7 @@ async function cachedAllEvents(): Promise<ProgramEvent[]> {
  */
 export async function getProgramForViewer(viewer?: Viewer): Promise<ProgramEvent[]> {
   const v = viewer ?? (await requireViewer());
-  const all = await cachedAllEvents();
+  const all = await cachedAllEvents(cacheGuardKey());
   if (v.kind === "admin") return all;
   const invited = await db
     .select({ eventId: householdEvents.eventId })

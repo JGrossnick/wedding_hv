@@ -23,7 +23,7 @@ export function GuestForms({ householdId, guests, actions }: { householdId: numb
       {guests.length === 0 ? <p className="text-base text-ink-muted">Noch keine Personen eingetragen.</p> : null}
       <ul className="flex flex-col gap-4">
         {guests.map((g) => (
-          <li key={`${g.id}-${g.firstName}-${g.lastName}-${g.diet}-${g.isChild}-${g.isCompanion}`}>
+          <li key={g.id}>
             <GuestEditor householdId={householdId} guest={g} actions={actions} />
           </li>
         ))}
@@ -66,7 +66,13 @@ function GuestEditor({ householdId, guest, actions }: { householdId: number; gue
         <FormStatus state={state} statusRef={statusRef} />
         <input type="hidden" name="householdId" value={householdId} />
         <input type="hidden" name="guestId" value={guest.id} />
-        <GuestFields prefix={`g${guest.id}`} values={guest} errors={errors} />
+        {/* Neuer Stand vom Server → nur die Felder neu aufbauen; die Meldung bleibt stehen. */}
+        <GuestFields
+          key={`${guest.firstName}-${guest.lastName}-${guest.diet}-${guest.isChild}-${guest.isCompanion}`}
+          prefix={`g${guest.id}`}
+          values={guest}
+          errors={errors}
+        />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" variant="secondary" loading={pending}>
             Speichern<span className="sr-only">: {name}</span>

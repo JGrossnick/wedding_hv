@@ -4,7 +4,7 @@
  * geschickt (kein Server-Log). Wir lesen ihn, entfernen ihn sofort aus Adresszeile und
  * Verlauf und rufen dieselbe Server Action wie das Login-Formular auf (gleiches Rate-Limit).
  */
-import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { LoginCard } from "@/components/site/LoginCard";
 import { Alert } from "@/components/ui/Alert";
 import { Card } from "@/components/ui/Card";
@@ -13,8 +13,7 @@ import { loginWithCode } from "@/app/actions/auth";
 import { INITIAL_AUTH_STATE } from "@/app/actions/auth-state";
 
 export function QrLogin() {
-  const action = useMemo(() => loginWithCode.bind(null, "/"), []);
-  const [state, dispatch, pending] = useActionState(action, INITIAL_AUTH_STATE);
+  const [state, dispatch, pending] = useActionState(loginWithCode, INITIAL_AUTH_STATE);
   const [phase, setPhase] = useState<"reading" | "submitted" | "form">("reading");
   const started = useRef(false);
 

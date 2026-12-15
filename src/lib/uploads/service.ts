@@ -77,8 +77,10 @@ export async function uploadPhoto(db: DbOrTx, storage: PhotoStorage, input: Uplo
   const since = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
   const owner =
     viewer.kind === "admin" ? eq(photos.uploaderAdminId, viewer.adminId) : eq(photos.uploaderHouseholdId, viewer.householdId);
-  const recent = await db.select({ n: count() }).from(photos).where(and(owner, gte(photos.createdAt, since))).get();
-  if ((recent?.n ?? 0) >= UPLOADS_PER_HOUR[viewer.kind === "admin" ? "admin" : "household"]) return fail("rateLimited");
+  const maxPerHour = UPLOADS_PER_HOUR[viewer.kind === "admin" ? "admin" : "household"];
+  const countRecent = async (q: DbOrTx) =>
+    (await q.select({ n: count() }).from(photos).where(and(owner, gte(photos.createdAt, since))).get())?.n ?? 0;
+  if ((await countRecent(db)) >= maxPerHour) return fail("rateLimited");
 
   // Speicher-Obergrenze VOR der teuren Verarbeitung grob prüfen (Upload-Größe als Obergrenze) …
   const used = await usedPhotoBytes(db);
@@ -105,28 +107,40 @@ export async function uploadPhoto(db: DbOrTx, storage: PhotoStorage, input: Uplo
     await storage.put(thumbPathname, processed.thumb, "image/webp");
     const status: PhotoStatus =
       viewer.kind === "admin" || !settings.photos_require_approval ? "freigegeben" : "ausstehend";
-    const [row] = await db
-      .insert(photos)
-      .values({
-        blobPathname,
-        thumbPathname,
-        width: processed.width,
-        height: processed.height,
-        bytes: processed.full.length,
-        thumbBytes: processed.thumb.length,
-        contentType: "image/webp",
-        caption: input.caption?.trim().slice(0, CAPTION_MAX) || null,
-        album: input.album?.trim().slice(0, ALBUM_MAX) || null,
-        uploaderKind: viewer.kind === "admin" ? "admin" : "household",
-        uploaderAdminId: viewer.kind === "admin" ? viewer.adminId : null,
-        uploaderHouseholdId: viewer.kind === "guest" ? viewer.householdId : null,
-        status,
-        reviewedAt: viewer.kind === "admin" ? now.toISOString() : null,
-        reviewedByAdminId: viewer.kind === "admin" ? viewer.adminId : null,
-        createdAt: now.toISOString(),
-      })
-      .returning({ id: photos.id });
-    return { ok: true, id: row.id, status };
+    // Rate-Limit und Speichergrenze direkt vor dem Eintrag ERNEUT prüfen – in einer Schreib-
+    // Transaktion, damit parallele Uploads die Grenzen nicht gemeinsam überschreiten
+    // (Stresstest: 8 parallele Uploads bei Platz für 2 → vorher alle 8 gespeichert).
+    const outcome = await db.transaction(async (tx) => {
+      if ((await countRecent(tx)) >= maxPerHour) return "rateLimited" as const;
+      if (exceedsStorageLimit(await usedPhotoBytes(tx), total, settings.photo_storage_limit_bytes)) return "storageFull" as const;
+      const [row] = await tx
+        .insert(photos)
+        .values({
+          blobPathname,
+          thumbPathname,
+          width: processed.width,
+          height: processed.height,
+          bytes: processed.full.length,
+          thumbBytes: processed.thumb.length,
+          contentType: "image/webp",
+          caption: input.caption?.trim().slice(0, CAPTION_MAX) || null,
+          album: input.album?.trim().slice(0, ALBUM_MAX) || null,
+          uploaderKind: viewer.kind === "admin" ? "admin" : "household",
+          uploaderAdminId: viewer.kind === "admin" ? viewer.adminId : null,
+          uploaderHouseholdId: viewer.kind === "guest" ? viewer.householdId : null,
+          status,
+          reviewedAt: viewer.kind === "admin" ? now.toISOString() : null,
+          reviewedByAdminId: viewer.kind === "admin" ? viewer.adminId : null,
+          createdAt: now.toISOString(),
+        })
+        .returning({ id: photos.id });
+      return row;
+    });
+    if (typeof outcome === "string") {
+      await storage.del([blobPathname, thumbPathname]).catch(() => undefined);
+      return fail(outcome);
+    }
+    return { ok: true, id: outcome.id, status };
   } catch (error) {
     // Keine verwaisten Dateien hinterlassen.
     await storage.del([blobPathname, thumbPathname]).catch(() => undefined);

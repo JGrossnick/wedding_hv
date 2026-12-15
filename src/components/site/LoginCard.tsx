@@ -22,6 +22,8 @@ export type LoginCardProps = {
   fieldName?: string;
   /** Link zur Datenschutzerklärung. */
   privacyHref?: string;
+  /** Rücksprung-Ziel nach dem Login (verstecktes Feld; der Server prüft es erneut). */
+  next?: string;
 };
 
 /** Anmeldung für Gäste mit einem einzigen Code-Feld. */
@@ -33,6 +35,7 @@ export function LoginCard({
   defaultCode,
   fieldName = "code",
   privacyHref = "/datenschutz",
+  next,
 }: LoginCardProps) {
   return (
     <Card padding="lg" className="w-full max-w-lg">
@@ -52,6 +55,7 @@ export function LoginCard({
       {notice ? <div className="mt-6">{notice}</div> : null}
 
       <form action={action} className="mt-8 flex flex-col gap-6" noValidate>
+        {next ? <input type="hidden" name="next" value={next} /> : null}
         <Field
           label="Dein Code"
           hint="Groß- und Kleinschreibung ist egal, der Bindestrich auch."

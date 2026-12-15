@@ -44,7 +44,7 @@ async function Editor({ params }: { params: PageProps<"/admin/inhalte/[slug]">["
           </Button>
         }
       />
-      <PageEditor key={page?.updatedAt ?? "neu"} slug={slug} title={page?.title ?? info.label} bodyMd={page?.bodyMd ?? ""} />
+      <PageEditor revision={page?.updatedAt ?? "neu"} slug={slug} title={page?.title ?? info.label} bodyMd={page?.bodyMd ?? ""} />
     </div>
   );
 }

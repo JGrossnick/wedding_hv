@@ -8,7 +8,7 @@ import { getPublicPage } from "@/lib/content";
 export async function LegalPage({ slug, fallbackTitle }: { slug: "datenschutz" | "impressum"; fallbackTitle: string }) {
   const page = await getPublicPage(slug);
   return (
-    <Card padding="lg" className="w-full max-w-reading">
+    <Card padding="lg" className="w-full min-w-0 max-w-reading">
       <Heading level={1}>{page?.title ?? fallbackTitle}</Heading>
       <div className="mt-8">
         {page?.bodyMd.trim() ? (

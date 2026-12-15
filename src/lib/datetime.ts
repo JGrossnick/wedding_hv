@@ -30,12 +30,26 @@ export function zonedLocalToDate(local: string, timeZone = DISPLAY_TIME_ZONE): D
   if (!m) return null;
   const [, y, mo, d, h, mi, s] = m.map(Number);
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || (s ?? 0) > 59) return null;
+  // 31.02. o. Ä. nicht still in den Folgemonat verschieben.
+  if (new Date(Date.UTC(y, mo - 1, d)).getUTCDate() !== d) return null;
   const guess = Date.UTC(y, mo - 1, d, h, mi, s || 0);
   // Zwei Iterationen genügen auch an Tagen mit Zeitumstellung.
   let ts = guess - timeZoneOffsetMinutes(new Date(guess), timeZone) * 60000;
   ts = guess - timeZoneOffsetMinutes(new Date(ts), timeZone) * 60000;
   const date = new Date(ts);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * Frist aus `datetime-local` (Minutengenauigkeit): ohne Sekundenangabe gilt sie bis zum ENDE der
+ * Minute („23:59“ → 23:59:59). Sonst würde jedes erneute Speichern der Einstellungen eine Frist von
+ * 23:59:59 still auf 23:59:00 vorziehen.
+ */
+export function deadlineLocalToDate(local: string, timeZone = DISPLAY_TIME_ZONE): Date | null {
+  const date = zonedLocalToDate(local, timeZone);
+  if (!date) return null;
+  const hasSeconds = LOCAL_PATTERN.exec(local.trim())?.[6] !== undefined;
+  return hasSeconds ? date : new Date(date.getTime() + 59_000);
 }
 
 /** ISO-Zeitpunkt → Wert für `datetime-local` in Berliner Ortszeit („2027-09-18T14:00“). */

@@ -9,7 +9,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3100);
 export const E2E_SETUP_TOKEN = "e2e-setup-token-not-for-production-0000";
 
 /** Frische Test-DB → Migrationen → Seed mit festen Codes → Build → Start. */
-const DB = "e2e.db";
+const DB = process.env.E2E_DB ?? "e2e.db";
 const prepare = [
   `rm -f ${DB} ${DB}-journal ${DB}-wal ${DB}-shm`,
   "npx tsx --env-file-if-exists=.env.local scripts/migrate.ts",

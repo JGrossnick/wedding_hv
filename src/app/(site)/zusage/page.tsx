@@ -70,6 +70,7 @@ async function RsvpContent() {
             <p className="mt-6 border-t border-line pt-4 whitespace-pre-line text-ink-muted">{view.message}</p>
           ) : null}
         </Card>
+        <OwnDataLink />
       </div>
     );
   }
@@ -84,6 +85,18 @@ async function RsvpContent() {
         . {view.submittedAt ? "Danke, ihr habt schon geantwortet – Änderungen sind bis dahin jederzeit möglich." : null}
       </p>
       <RsvpForm view={view} />
+      <OwnDataLink />
     </div>
+  );
+}
+
+/** Selbstauskunft (DATENSCHUTZ-ENTWURF D3) – normaler Link, kein Prefetch. */
+function OwnDataLink() {
+  return (
+    <p className="text-center text-base text-ink-muted">
+      <a className="prose-link inline-flex min-h-11 items-center" href="/api/meine-daten" download>
+        Meine gespeicherten Daten herunterladen (JSON)
+      </a>
+    </p>
   );
 }

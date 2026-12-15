@@ -7,11 +7,14 @@ import { migrate } from "drizzle-orm/libsql/migrator";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gateLocalClient } from "@/db/local-gate";
 import * as schema from "@/db/schema";
 
 export async function createTestDb() {
   const dir = mkdtempSync(path.join(tmpdir(), "wedding-test-"));
-  const client = createClient({ url: `file:${path.join(dir, "test.db")}` });
+  const url = `file:${path.join(dir, "test.db")}`;
+  // Wie src/db/client.ts: lokale Datei → Schreibzugriffe serialisieren.
+  const client = gateLocalClient(createClient({ url }), url);
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: path.resolve(__dirname, "../../../drizzle") });
   return {

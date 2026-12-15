@@ -9,7 +9,7 @@ export function AdminList({ admins }: { admins: AdminRow[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {admins.map((a) => (
-        <li key={`${a.id}-${a.disabled}`}>
+        <li key={a.id}>
           <Card tone="muted" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-ink">

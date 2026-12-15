@@ -25,11 +25,17 @@ const GENERIC_ERROR = "Da ist leider etwas schiefgelaufen. Bitte versuche es gle
 // ---------------------------------------------------------------------------
 // Gast-Login (Formular /login und QR-Seite /l)
 // ---------------------------------------------------------------------------
-const codeSchema = z.object({ code: z.string().max(64).default("") });
+const codeSchema = z.object({ code: z.string().max(64).default(""), next: z.string().max(200).optional() });
 
-export async function loginWithCode(next: string, _prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const parsed = codeSchema.safeParse({ code: formData.get("code") ?? "" });
+/**
+ * `next` kommt als verstecktes Formularfeld (nicht per `.bind()`): Eine gebundene Action mit
+ * useActionState ließ den Server bei einem Formular-POST ohne JavaScript in eine Endlosschleife
+ * laufen (docs/TESTBERICHT.md). Das Ziel wird unten mit safeNextPath geprüft.
+ */
+export async function loginWithCode(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const parsed = codeSchema.safeParse({ code: formData.get("code") ?? "", next: formData.get("next") ?? undefined });
   const code = parsed.success ? parsed.data.code : "";
+  const next = parsed.success ? parsed.data.next : undefined;
   if (code.trim() === "") {
     return { status: "error", message: "Bitte gib deinen Code ein.", code: "" };
   }

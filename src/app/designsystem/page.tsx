@@ -4,6 +4,8 @@
  * keine echten Gästedaten. Nicht verlinkt; robots: noindex (Root-Layout).
  */
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isDesignsystemEnabled } from "@/lib/designsystem";
 import {
   Alert,
   Badge,
@@ -74,6 +76,8 @@ function PreviewSection({ id, title, children }: { id: string; title: string; ch
 }
 
 export default function DesignSystemPage() {
+  // Auch hier prüfen: Layout und Seite rendern parallel – sonst landet der Inhalt im RSC-Payload der 404.
+  if (!isDesignsystemEnabled()) notFound();
   return (
     <>
       <SiteHeader coupleNames={COUPLE} showAdminLink logoutAction={demoAction} />

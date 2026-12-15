@@ -7,6 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAMES, isWellFormedSessionToken } from "@/lib/auth/tokens";
 import { safeNextPath } from "@/lib/safe-redirect";
+import { isDesignsystemEnabled } from "@/lib/designsystem";
 
 const PUBLIC_PATHS = ["/login", "/l", "/admin/login", "/admin/setup", "/datenschutz", "/impressum"];
 
@@ -16,8 +17,8 @@ function matches(pathname: string, base: string): boolean {
 
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.some((p) => matches(pathname, p))) return true;
-  // Design-System-Vorschau: außerhalb von Production (Layout liefert dort ohnehin 404).
-  if (process.env.VERCEL_ENV !== "production" && matches(pathname, "/designsystem")) return true;
+  // Design-System-Vorschau: nur in `next dev` (Layout liefert sonst 404).
+  if (isDesignsystemEnabled() && matches(pathname, "/designsystem")) return true;
   return false;
 }
 

@@ -2,6 +2,7 @@
 /**
  * Editor für Blogbeiträge (Admin und Gäste mit Schreibrecht). Rechte prüft die Action.
  */
+import { Fragment } from "react";
 import { ConfirmAction, FormStatus, MarkdownEditor, useFormAction } from "@/components/forms";
 import { Button, Card, Field, ImageIcon, Input, RadioGroup, TrashIcon, cn } from "@/components/ui";
 import { deletePostAction, savePostAction } from "@/app/actions/posts";
@@ -19,7 +20,21 @@ export type PostEditorValues = {
 
 export type CoverOption = { id: number; label: string };
 
-export function PostEditor({ values, covers, notice }: { values: PostEditorValues; covers: CoverOption[]; notice?: string }) {
+/**
+ * `revision` (z. B. `updatedAt`): Nach dem Speichern lädt der Server den neuen Stand; dann werden
+ * nur die Felder neu aufgebaut – die Erfolgs-/Fehlermeldung bleibt stehen.
+ */
+export function PostEditor({
+  values,
+  covers,
+  notice,
+  revision,
+}: {
+  values: PostEditorValues;
+  covers: CoverOption[];
+  notice?: string;
+  revision?: string;
+}) {
   const { state, pending, onSubmit, statusRef, errors } = useFormAction(savePostAction);
   return (
     <div className="flex flex-col gap-8">
@@ -30,54 +45,56 @@ export function PostEditor({ values, covers, notice }: { values: PostEditorValue
             {notice}
           </p>
         ) : null}
-        {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
-        <input type="hidden" name="currentSlug" value={values.slug} />
-        <Card className="flex flex-col gap-6">
-          <Field label="Titel" error={errors.title} id="post-title">
-            {(p) => <Input {...p} name="title" defaultValue={values.title} maxLength={140} />}
-          </Field>
-          <Field
-            label="Adresse (Slug)"
-            optional
-            hint="Teil der Adresse, z. B. „anreise-tipps“. Leer lassen = automatisch aus dem Titel."
-            error={errors.slug}
-            id="post-slug"
-          >
-            {(p) => <Input {...p} name="slug" defaultValue={values.slug} maxLength={80} autoComplete="off" />}
-          </Field>
-          <Field label="Kurzbeschreibung" optional hint="Erscheint in der Übersicht." error={errors.excerpt} id="post-excerpt">
-            {(p) => <Input {...p} name="excerpt" defaultValue={values.excerpt} maxLength={300} />}
-          </Field>
-          <MarkdownEditor name="bodyMd" label="Text" id="post-body" defaultValue={values.bodyMd} error={errors.bodyMd} maxLength={50_000} />
-        </Card>
+        <Fragment key={revision ?? "neu"}>
+          {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
+          <input type="hidden" name="currentSlug" value={values.slug} />
+          <Card className="flex flex-col gap-6">
+            <Field label="Titel" error={errors.title} id="post-title">
+              {(p) => <Input {...p} name="title" defaultValue={values.title} maxLength={140} />}
+            </Field>
+            <Field
+              label="Adresse (Slug)"
+              optional
+              hint="Teil der Adresse, z. B. „anreise-tipps“. Leer lassen = automatisch aus dem Titel."
+              error={errors.slug}
+              id="post-slug"
+            >
+              {(p) => <Input {...p} name="slug" defaultValue={values.slug} maxLength={80} autoComplete="off" />}
+            </Field>
+            <Field label="Kurzbeschreibung" optional hint="Erscheint in der Übersicht." error={errors.excerpt} id="post-excerpt">
+              {(p) => <Input {...p} name="excerpt" defaultValue={values.excerpt} maxLength={300} />}
+            </Field>
+            <MarkdownEditor name="bodyMd" label="Text" id="post-body" defaultValue={values.bodyMd} error={errors.bodyMd} maxLength={50_000} />
+          </Card>
 
-        <Card>
-          <fieldset className="flex flex-col gap-3">
-            <legend className="font-serif text-xl font-medium text-ink sm:text-2xl">Titelbild</legend>
-            <p className="text-sm text-ink-muted">Nur freigegebene Fotos aus der Galerie.</p>
-            {errors.coverPhotoId ? <p className="text-sm font-semibold text-danger">{errors.coverPhotoId}</p> : null}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <CoverChoice id={null} label="Kein Titelbild" checked={values.coverPhotoId === null} />
-              {covers.map((c) => (
-                <CoverChoice key={c.id} id={c.id} label={c.label} checked={values.coverPhotoId === c.id} />
-              ))}
-            </div>
-          </fieldset>
-        </Card>
+          <Card>
+            <fieldset className="flex flex-col gap-3">
+              <legend className="font-serif text-xl font-medium text-ink sm:text-2xl">Titelbild</legend>
+              <p className="text-sm text-ink-muted">Nur freigegebene Fotos aus der Galerie.</p>
+              {errors.coverPhotoId ? <p className="text-sm font-semibold text-danger">{errors.coverPhotoId}</p> : null}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <CoverChoice id={null} label="Kein Titelbild" checked={values.coverPhotoId === null} />
+                {covers.map((c) => (
+                  <CoverChoice key={c.id} id={c.id} label={c.label} checked={values.coverPhotoId === c.id} />
+                ))}
+              </div>
+            </fieldset>
+          </Card>
 
-        <Card>
-          <RadioGroup
-            name="status"
-            legend="Sichtbarkeit"
-            defaultValue={values.status}
-            error={errors.status}
-            orientation="horizontal"
-            options={[
-              { value: "entwurf", label: "Entwurf", description: "Nur du siehst den Beitrag." },
-              { value: "veröffentlicht", label: "Veröffentlichen", description: "Alle Gäste sehen den Beitrag im Blog." },
-            ]}
-          />
-        </Card>
+          <Card>
+            <RadioGroup
+              name="status"
+              legend="Sichtbarkeit"
+              defaultValue={values.status}
+              error={errors.status}
+              orientation="horizontal"
+              options={[
+                { value: "entwurf", label: "Entwurf", description: "Nur du siehst den Beitrag." },
+                { value: "veröffentlicht", label: "Veröffentlichen", description: "Alle Gäste sehen den Beitrag im Blog." },
+              ]}
+            />
+          </Card>
+        </Fragment>
 
         <div>
           <Button type="submit" size="lg" loading={pending} loadingLabel="Wird gespeichert …">

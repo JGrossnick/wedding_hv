@@ -9,7 +9,7 @@ import { parseId } from "@/lib/admin/ids";
 import { saveSettings } from "@/lib/admin/settings";
 import { hashPassword, passwordSchema } from "@/lib/auth/password";
 import { CONTENT_TAGS } from "@/lib/content";
-import { toZonedOffsetIso, zonedLocalToDate } from "@/lib/datetime";
+import { deadlineLocalToDate, toZonedOffsetIso, zonedLocalToDate } from "@/lib/datetime";
 import { audit, renewCurrentSession, requireAdmin } from "@/lib/dal";
 import { GENERIC_ERROR, VALIDATION_ERROR, fail, ok, text, zodFieldErrors, type FormState } from "@/lib/form-state";
 import { BOOL_KEYS, DATETIME_KEYS, HIDDEN_KEYS, MB_KEYS } from "./fields";
@@ -24,7 +24,8 @@ function readSettings(formData: FormData): { input: Record<string, string>; erro
     if (BOOL_KEYS.includes(key)) {
       input[key] = formData.get(key) === "on" ? "true" : "false";
     } else if (DATETIME_KEYS.includes(key)) {
-      const date = zonedLocalToDate(raw);
+      // Frist gilt bis zum Ende der eingegebenen Minute (sonst rückt sie bei jedem Speichern 59 s vor).
+      const date = key === "rsvp_deadline" ? deadlineLocalToDate(raw) : zonedLocalToDate(raw);
       if (!date) errors[key] = "Bitte Datum und Uhrzeit angeben.";
       else input[key] = toZonedOffsetIso(date);
     } else if (MB_KEYS.includes(key)) {

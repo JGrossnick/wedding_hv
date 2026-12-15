@@ -4,7 +4,7 @@ Hell, ruhig, elegant – abgeleitet von der „Save the Date“-Karte (Bordeaux-
 Aquarell-Blüten in Blush mit Salbeiblättern, Foto im Torbogen, viel Weiß).
 Zielgruppe schließt ältere und sehbeeinträchtigte Gäste ein → **WCAG 2.2 AA** ist Pflicht.
 
-Vorschau aller Bausteine (temporär, vor Release löschen): `/designsystem` und `/designsystem/admin`.
+Vorschau aller Bausteine (temporär, vor Release löschen): `/designsystem` und `/designsystem/admin` – nur mit `npm run dev` erreichbar (Production-Builds liefern 404).
 
 ## 1. Tokens (einzige Quelle: `src/app/globals.css`)
 

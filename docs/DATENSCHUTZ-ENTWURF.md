@@ -5,6 +5,11 @@
 > **[BITTE PRÜFEN]** müssen vor dem Livegang mit den aktuellen Angaben der Anbieter abgeglichen
 > werden; `[PLATZHALTER]` sind auszufüllen. Der fertige Text wird im Admin unter „Inhalte →
 > Datenschutz“ gepflegt (nicht im Code, CLAUDE.md Regel 6).
+>
+> **Stand Phase 3 (Audit):** Der Seed-Text der Seite `datenschutz` (`scripts/seed.ts`) ist eine an die
+> tatsächliche Verarbeitung angepasste Kurzfassung dieses Entwurfs mit `[Platzhaltern]`. Der Seed
+> überschreibt bestehende Seiten **nicht** – in einer schon befüllten Datenbank den Text im Admin unter
+> „Inhalte“ ersetzen. Abgleich Entwurf ↔ Umsetzung: Teil D.
 
 ---
 
@@ -34,7 +39,7 @@ Dienstleistern nicht eindeutig. Wir halten uns vorsorglich an die DSGVO.
 | Zu- oder Absage je Programmpunkt, Essenswunsch, Nachricht an uns | Planung mit Location und Catering | Art. 6 Abs. 1 lit. f DSGVO |
 | **Allergien und Unverträglichkeiten** | Damit niemand etwas Unverträgliches isst; Weitergabe an das Catering | **Ausdrückliche Einwilligung**, Art. 9 Abs. 2 lit. a i. V. m. Art. 6 Abs. 1 lit. a DSGVO – solche Angaben können Gesundheitsdaten sein |
 | Blogbeiträge und Fotos, die du selbst einstellst (nur mit Freigabe durch uns) | Erinnerungen mit den Gästen teilen | Art. 6 Abs. 1 lit. a DSGVO (deine Einwilligung durch das Hochladen) bzw. lit. f |
-| Zugangscode (nur als nicht umkehrbarer Hash gespeichert), Anmelde-Sitzung | Nur Eingeladene sehen die Seite | Art. 6 Abs. 1 lit. f DSGVO |
+| Zugangscode (nur als nicht umkehrbarer Hash gespeichert), Anmelde-Sitzung (zufällige Kennung als Hash, Anmelde-/letzter Nutzungszeitpunkt, gekürzte Browserkennung/User-Agent) | Nur Eingeladene sehen die Seite | Art. 6 Abs. 1 lit. f DSGVO |
 | Gekürzter, verschlüsselter Wert (Hash) deiner IP-Adresse bei **fehlgeschlagenen** Anmeldungen, max. 24 Stunden | Schutz vor dem Erraten von Codes | Art. 6 Abs. 1 lit. f DSGVO |
 | Technische Zugriffsdaten beim Hoster (IP-Adresse, Zeitpunkt, aufgerufene Seite, Browser) | Betrieb und Sicherheit der Website | Art. 6 Abs. 1 lit. f DSGVO |
 
@@ -48,7 +53,8 @@ Unverträglichkeiten beim Essen leider nicht berücksichtigen.
 
 #### 3. Cookies und Tracking
 Wir setzen genau **ein technisch notwendiges Cookie** (`__Host-hv_session`). Es enthält eine
-zufällige Kennung, damit du angemeldet bleibst (Gäste bis zu 180 Tage, Verwaltung bis zu 14 Tage).
+zufällige Kennung, damit du angemeldet bleibst (Gäste bis zu 180 Tage, bei Nutzung verlängert, höchstens
+400 Tage; Verwaltung bis zu 14 Tage, höchstens 30).
 Es wird gelöscht, wenn du dich abmeldest. Dafür ist keine Einwilligung nötig (§ 25 Abs. 2 Nr. 2 TDDDG).
 
 Wir verwenden **keine** Analyse- oder Werbedienste, keine Tracking-Pixel, keine Social-Media-Plugins,
@@ -77,7 +83,8 @@ Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.
   höchstens **[PLATZHALTER: 3] Monate** (für Rückfragen und Dankeskarten), dann gelöscht.
 - Fotos und Blogbeiträge: bis **[PLATZHALTER: 12 Monate]** nach der Hochzeit, damit alle Gäste sie
   herunterladen können; danach wird die Website abgeschaltet und alles gelöscht.
-- Anmelde-Sitzungen: bis Abmeldung bzw. Ablauf (max. 180 Tage); Fehlversuche bei der Anmeldung: 24 Stunden.
+- Anmelde-Sitzungen: bis Abmeldung bzw. Ablauf (max. 180 Tage ohne Nutzung, absolut 400 Tage);
+  Fehlversuche bei der Anmeldung: 24 Stunden.
 - Server-Logdateien des Hosters: **[BITTE PRÜFEN: Aufbewahrungsdauer bei Vercel]**.
 - Datensicherungen beim Datenbankanbieter: **[BITTE PRÜFEN: Dauer der Backups/Point-in-Time-Restore]**.
 
@@ -138,3 +145,26 @@ Stand: [PLATZHALTER: Datum]
 Offene Punkte für das Brautpaar: Speicherdauern (Teil A §5), Regionen/DPAs der Anbieter, ob Allergien
 mit Namen an das Catering gehen, Impressum ja/nein, ob Gäste Allergien für andere Haushaltsmitglieder
 eintragen dürfen.
+
+---
+
+## Teil D – Abgleich Entwurf ↔ Umsetzung (Audit Phase 3, 14.12.2026)
+
+| # | Ist-Stand | Bewertung |
+|---|---|---|
+| D1 | Einwilligungs-Checkbox auf `/zusage`, nicht vorausgewählt. Server lehnt Allergie-Angaben ohne Einwilligung ab (`src/lib/rsvp/rules.ts`, Unit- und E2E-Test). Gespeichert wird `household_responses.allergy_consent_at` – **eine Einwilligung pro Haushalt**, nicht pro Person. Widerruf = Allergie-Felder leeren und speichern. | erfüllt (Abweichung: pro Haushalt, Hinweis im Formular „nur mit Einverständnis“) |
+| D2 | `/admin/einstellungen/datenschutz`: zwei Stufen – (a) Planungsdaten (Haushalte, Personen, Zusagen, Allergien, Nachrichten, Gast-Sitzungen), (b) Fotos **inkl. Blob-Dateien** und Blog. Doppelte Bestätigung (Häkchen „Sicherung“ + Wort „LÖSCHEN“, serverseitig geprüft). Fristen 3/12 Monate nach Hochzeitsdatum werden im Dashboard angezeigt; nie automatisch. Nicht gelöscht: Admin-Konten, Seiten, Programm, Einstellungen, `audit_log` (nur IDs/Ereignisse, keine Inhalte), `login_attempts` (verfallen nach 24 h von selbst). | erfüllt; nach Stufe (b) Projekt/Datenbank/Blob-Store bei den Anbietern löschen (Release-Checkliste SECURITY.md) |
+| D3 | Admin: `GET /api/admin/export/haushalt/<id>` (vollständig, inkl. interner Notiz). **Neu (Phase 3):** Gast-Selbstauskunft `GET /api/meine-daten` (Link auf `/zusage`), nur eigener Haushalt aus der Sitzung, ohne interne Notiz, `no-store`, Audit `export.self`. | erfüllt |
+| D4 | Gäste löschen eigene Fotos (DB + beide Dateien) und eigene Beiträge; Admin alles. Besitzprüfung serverseitig (E2E: fremde IDs abgewiesen). | erfüllt |
+| D5 | Namen ändert der Admin; selbst angelegte Begleitpersonen/Kinder ändert der Haushalt. Nach der Frist nur noch lesen + Kontakt-E-Mail. | erfüllt |
+| D6 | `SiteFooter` mit Datenschutz/Impressum auf allen Seiten inkl. `/login`, `/l`, `/admin/login`. Beide Seiten öffentlich ohne Sitzung. | erfüllt |
+| D7 | Hinweis auf `/fotos/hochladen`: nur Fotos mit Einverständnis der Gezeigten; GPS/Kameradaten werden entfernt. | **fehlte – in Phase 3 ergänzt** |
+| D8 | Catering-Export anonym (ohne Namen) und mit Namen; jeder Export im Audit-Log; CSV gegen Formel-Injektion gesichert. | erfüllt |
+| D9 | Keine Adressen/Telefon/E-Mail/Geburtsdaten der Gäste. IP nur als HMAC bei Fehlversuchen (24 h). **Zusätzlich gespeichert:** gekürzter User-Agent pro Sitzung (in Teil A und im Seed-Text ergänzt). | erfüllt |
+| D10 | „Abmelden“ im Kopf (mobil im Menü), POST + Löschen der Sitzung. | erfüllt |
+
+Weiterhin offen (Entscheidung des Brautpaars / rechtliche Prüfung): Verantwortliche und Anschrift,
+Regionen und AV-Verträge (DPA) bei Vercel und Turso, Drittland-Grundlage, Aufbewahrung von Hoster-Logs
+und Datenbank-Backups (Point-in-Time-Restore hält gelöschte Daten ggf. noch Tage vor), zuständige
+Aufsichtsbehörde, Impressum ja/nein.
+

@@ -29,7 +29,7 @@ type HeadingProps = {
 export function Heading({ level = 2, size, children, className, id }: HeadingProps) {
   const Tag = `h${level}` as const;
   return (
-    <Tag id={id} className={cn("font-serif font-medium text-ink", sizeClasses[size ?? defaultSize[level]], className)}>
+    <Tag id={id} className={cn("font-serif font-medium text-ink break-words hyphens-auto", sizeClasses[size ?? defaultSize[level]], className)}>
       {children}
     </Tag>
   );

@@ -50,8 +50,8 @@ export function checkbox(formData: FormData, name: string): boolean {
   return v === "on" || v === "1" || v === "true";
 }
 
-/** FormData-Text (null/Datei → ""). */
+/** FormData-Text (null/Datei → ""). Nullbytes werden entfernt (SQLite schneidet Text sonst dort ab). */
 export function text(formData: FormData, name: string): string {
   const v = formData.get(name);
-  return typeof v === "string" ? v : "";
+  return typeof v === "string" ? v.replace(/\u0000/g, "") : "";
 }

@@ -85,6 +85,13 @@ export function RsvpForm({ view, action = submitRsvp, note }: { view: RsvpView; 
             {state.message}
           </Alert>
         ) : null}
+        {/* Frist während des Ausfüllens abgelaufen: Server lehnt ab – immer sichtbar melden,
+            auch falls die Seite (z. B. aus dem Cache) noch das Formular zeigt. */}
+        {state.status === "deadline" ? (
+          <Alert tone="warning" title="Die Frist für Antworten ist abgelaufen">
+            {state.message}
+          </Alert>
+        ) : null}
         {state.status === "error" ? (
           <Alert tone="danger" title={state.message}>
             {errorCount > 0

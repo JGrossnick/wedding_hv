@@ -77,39 +77,70 @@ Wir haben ein Zimmerkontingent im *Hotel Beispiel* reserviert (Stichwort „Hoch
   {
     slug: "datenschutz",
     title: "Datenschutzerklärung",
-    bodyMd: `## Verantwortlich
+    bodyMd: `Diese Website ist die private Einladungs- und Informationsseite zu unserer Hochzeit. Sie ist nur für eingeladene Gäste gedacht und nur mit dem persönlichen Code von der Einladungskarte erreichbar. Wir verarbeiten so wenige Daten wie möglich und nur für die Planung unserer Feier.
 
-Vorname Nachname, Musterstraße 1, 12345 Musterstadt, hochzeit@example.org
+*Hinweis an das Brautpaar: Alle Angaben in eckigen Klammern vor dem Livegang ausfüllen bzw. prüfen (Vorlage: docs/DATENSCHUTZ-ENTWURF.md). Diesen Satz danach löschen.*
 
-## Welche Daten wir speichern
+## 1. Verantwortlich
 
-- Namen der eingeladenen Personen und deren Zusagen
-- Essenswünsche und Allergien (nur, wenn du sie angibst) – zur Planung des Essens
-- Freiwillige Nachrichten, Blogbeiträge und Fotos
-- Technisch notwendige Sitzungs-Cookies für den Login
+[Vorname Nachname] und [Vorname Nachname], [Straße Hausnummer], [PLZ Ort] · E-Mail: [E-Mail-Adresse]
 
-Es gibt **kein Tracking** und keine Weitergabe an Dritte außer an unsere Hosting-Dienstleister.
+Wir sind Privatpersonen und haben keinen Datenschutzbeauftragten (keine Pflicht).
 
-## Löschung
+## 2. Welche Daten wir verarbeiten und wozu
 
-Alle Daten werden spätestens drei Monate nach der Hochzeit gelöscht.
+- **Einladungsdaten** (Namen der Personen eines Haushalts, Kind/Begleitung, zu welchen Programmpunkten ihr eingeladen seid): für Einladung und Planung – berechtigtes Interesse an der Organisation unserer Feier (Art. 6 Abs. 1 lit. f DSGVO).
+- **Deine Antwort** (Zu- oder Absage je Programmpunkt, Essenswunsch, Begleitpersonen/Kinder, Nachricht an uns): für die Planung mit Location und Catering (Art. 6 Abs. 1 lit. f DSGVO).
+- **Allergien und Unverträglichkeiten** – nur, wenn du sie angibst **und** ausdrücklich einwilligst. Wir speichern den Zeitpunkt der Einwilligung. Solche Angaben können Gesundheitsdaten sein (Art. 9 Abs. 2 lit. a, Art. 6 Abs. 1 lit. a DSGVO). Die Angabe ist freiwillig. Du kannst die Einwilligung jederzeit widerrufen, indem du die Angaben löschst oder uns schreibst; der Widerruf gilt für die Zukunft.
+- **Blogbeiträge und Fotos**, die du selbst einstellst (falls für deine Einladung freigeschaltet): um Erinnerungen mit den Gästen zu teilen. Fotos von Gästen erscheinen erst nach unserer Freigabe. Beim Hochladen werden Fotos verkleinert und versteckte Bildinformationen wie **Aufnahmeort (GPS)** und Kameradaten entfernt; Dateinamen speichern wir nicht. Bitte lade nur Fotos hoch, mit denen die gezeigten Personen einverstanden sind (Art. 6 Abs. 1 lit. a und f DSGVO).
+- **Anmeldung:** Den Zugangscode speichern wir nur als nicht umkehrbaren Hash. Für deine Anmelde-Sitzung speichern wir eine zufällige Kennung (nur als Hash), Zeitpunkt der Anmeldung und letzten Nutzung sowie eine gekürzte Browserkennung, damit du angemeldet bleibst (Art. 6 Abs. 1 lit. f DSGVO).
+- **Schutz vor dem Erraten von Codes:** Bei **fehlgeschlagenen** Anmeldungen speichern wir für höchstens 24 Stunden einen verschlüsselten Wert (Hash) deiner IP-Adresse – nie die IP-Adresse selbst und nie den eingegebenen Code (Art. 6 Abs. 1 lit. f DSGVO).
+- **Technische Zugriffsdaten beim Hoster** (IP-Adresse, Zeitpunkt, aufgerufene Seite, Browser) für Betrieb und Sicherheit (Art. 6 Abs. 1 lit. f DSGVO).
 
-*(Platzhalter – der endgültige Text folgt.)*`,
+## 3. Cookies und Tracking
+
+Wir setzen genau **ein technisch notwendiges Cookie** (\`__Host-hv_session\`). Es enthält nur eine zufällige Kennung, damit du angemeldet bleibst – bei Gästen bis zu 180 Tage (bei Nutzung verlängert, höchstens 400 Tage), bei der Verwaltung bis zu 14 Tage. Beim Abmelden wird es gelöscht. Eine Einwilligung ist dafür nicht nötig (§ 25 Abs. 2 Nr. 2 TDDDG).
+
+Es gibt **kein Tracking**: keine Analyse- oder Werbedienste, keine Social-Media-Plugins, keine eingebetteten Karten, keine Schriften oder Skripte von fremden Servern. Die Seite ist für Suchmaschinen gesperrt.
+
+## 4. Wer die Daten sieht
+
+- **Wir** und die von uns benannten Mitorganisator:innen mit Verwaltungszugang.
+- **Andere Gäste** sehen nur allgemeine Informationen sowie freigegebene Blogbeiträge und Fotos (bei Beiträgen mit dem Namen deiner Einladung) – **keine** Zusagen, Essenswünsche oder Allergien anderer.
+- **Location und Catering** erhalten von uns nur, was sie brauchen – Essenswünsche und Allergien möglichst ohne Namen.
+- **Technische Dienstleister** (Auftragsverarbeiter, Art. 28 DSGVO): Vercel Inc. (Hosting und Speicherung der Fotos, Region [bitte eintragen]) und [Turso/ChiselStrike Inc.] (Datenbank, Region [bitte eintragen]). Bei Anbietern mit Sitz in den USA ist eine Übermittlung in die USA nicht ausgeschlossen; Grundlage: [EU-US Data Privacy Framework bzw. Standardvertragsklauseln – bitte prüfen].
+
+Wir verkaufen keine Daten und geben sie nicht für Werbung weiter.
+
+## 5. Wie lange wir Daten speichern
+
+- Gästeliste, Zusagen, Essenswünsche, **Allergien** und Nachrichten: bis zur Hochzeit und danach höchstens **3 Monate**, dann löschen wir sie.
+- Fotos und Blogbeiträge: bis höchstens **12 Monate** nach der Hochzeit, damit alle sie ansehen können; dann löschen wir sie.
+- Anmelde-Sitzungen: bis zur Abmeldung bzw. zum Ablauf; Fehlversuche bei der Anmeldung: 24 Stunden.
+- Protokolle des Hosters und Sicherungen des Datenbankanbieters: [Dauer bitte eintragen].
+
+## 6. Deine Rechte
+
+Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) und Widerruf deiner Einwilligung (Art. 7 Abs. 3 DSGVO). Vieles kannst du direkt hier erledigen: Antwort und Allergie-Angaben bis zur Frist ändern oder löschen, eigene Fotos und Beiträge löschen und unter **Zusage** deine gespeicherten Daten herunterladen. Sonst genügt eine kurze Nachricht an uns.
+
+Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei [zuständige Landesbeauftragte für Datenschutz].
+
+## 7. Sicherheit
+
+Die Verbindung ist verschlüsselt (HTTPS). Zugangscodes und Passwörter speichern wir nur in nicht umkehrbarer Form. Fotos sind nicht öffentlich abrufbar, sondern nur nach Anmeldung.
+
+Stand: [Datum]`,
   },
   {
     slug: "impressum",
     title: "Impressum",
-    bodyMd: `Angaben gemäß § 5 DDG:
+    bodyMd: `Diese Website ist ein privates, nicht kommerzielles Angebot für unsere Hochzeitsgäste.
 
-Vorname Nachname
-Musterstraße 1
-12345 Musterstadt
+Verantwortlich: [Vorname Nachname], [Straße Hausnummer], [PLZ Ort]
 
-E-Mail: hochzeit@example.org
+E-Mail: [E-Mail-Adresse]
 
-Private, nicht-kommerzielle Website.
-
-*(Platzhalter – der endgültige Text folgt.)*`,
+*Hinweis an das Brautpaar: Platzhalter in eckigen Klammern vor dem Livegang ausfüllen (siehe docs/DATENSCHUTZ-ENTWURF.md, Teil B). Diesen Satz danach löschen.*`,
   },
 ];
 

@@ -1,15 +1,9 @@
 import type { NextConfig } from "next";
-
-const securityHeaders = [
-  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "same-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-];
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
+  // Nur für parallele lokale Testläufe (E2E/Lasttest) ein eigenes Build-Verzeichnis; Standard `.next`.
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
@@ -30,7 +24,7 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: securityHeaders() }];
   },
 };
 

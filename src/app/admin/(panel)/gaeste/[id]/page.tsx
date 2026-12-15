@@ -91,7 +91,6 @@ async function HouseholdDetail({
           Einladung
         </Heading>
         <HouseholdForm
-          key={household.version}
           action={updateHouseholdAction}
           events={eventOptions(events)}
           submitLabel="Änderungen speichern"

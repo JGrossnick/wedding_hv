@@ -17,12 +17,12 @@ export type SiteHeaderProps = {
 export function SiteHeader({ coupleNames, showAdminLink, logoutAction }: SiteHeaderProps) {
   return (
     <header className="relative border-b border-line bg-bg">
-      <Container className="flex items-center justify-between gap-4 py-3 md:flex-col md:gap-2 md:pt-7 md:pb-3">
+      <Container className="flex items-center justify-between gap-2 py-3 sm:gap-4 md:flex-col md:gap-2 md:pt-7 md:pb-3">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-md text-accent transition-opacity hover:opacity-80"
+          className="inline-flex min-h-11 min-w-0 items-center rounded-md text-accent transition-opacity hover:opacity-80"
         >
-          <CoupleNames names={coupleNames} className="text-[1.75rem] leading-none whitespace-nowrap sm:text-[2rem] md:text-[2.75rem]" />
+          <CoupleNames names={coupleNames} className="text-[1.75rem] leading-none sm:text-[2rem] sm:whitespace-nowrap md:text-[2.75rem]" />
           <span className="sr-only"> – zur Startseite</span>
         </Link>
         <SiteNav items={SITE_NAV_ITEMS} showAdminLink={showAdminLink} logoutAction={logoutAction} />
