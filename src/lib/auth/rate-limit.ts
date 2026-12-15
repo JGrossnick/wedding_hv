@@ -74,10 +74,21 @@ export function decideRateLimit(input: RateLimitInput): RateLimitDecision {
   return { allowed: true, delayMs: globalFailures >= limits.globalSlowdown ? GLOBAL_SLOWDOWN_DELAY_MS : 0 };
 }
 
-/** Freundliche, nicht verratende Meldung für gesperrte Versuche (du-Form). */
-export function rateLimitMessage(decision: Extract<RateLimitDecision, { allowed: false }>): string {
+/**
+ * Freundliche, nicht verratende Meldung für gesperrte Versuche (du-Form).
+ * Der Hinweis auf Einladungskarte/Brautpaar gilt nur für Gäste, nicht für Admins.
+ */
+export function rateLimitMessage(
+  decision: Extract<RateLimitDecision, { allowed: false }>,
+  kind: LoginKind = "guest",
+): string {
   const minutes = Math.max(1, Math.ceil(decision.retryAfterSeconds / 60));
   const wait = minutes === 1 ? "eine Minute" : `${minutes} Minuten`;
+  if (kind === "admin") {
+    return decision.reason === "ip"
+      ? `Zu viele Versuche. Bitte warte ${wait} und probiere es dann noch einmal.`
+      : `Gerade gibt es sehr viele Anmeldeversuche. Bitte probiere es in ${wait} noch einmal.`;
+  }
   return decision.reason === "ip"
     ? `Zu viele Versuche. Bitte warte ${wait} und probiere es dann noch einmal. Tipp: Den Code findest du auf deiner Einladungskarte.`
     : `Gerade gibt es sehr viele Anmeldeversuche. Bitte probiere es in ${wait} noch einmal oder melde dich beim Brautpaar.`;

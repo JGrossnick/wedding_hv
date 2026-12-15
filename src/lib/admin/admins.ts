@@ -3,12 +3,14 @@
  * - Niemand deaktiviert sich selbst; der letzte aktive Admin bleibt immer aktiv.
  * - Deaktivieren beendet alle Sitzungen dieses Admins.
  * - Passwort ändern → alle ANDEREN Sitzungen dieses Admins löschen (SECURITY.md §5).
+ * - Passwort ändern prüft das alte Passwort mit demselben Rate-Limit wie der Admin-Login
+ *   (Audit F9): falsches altes Passwort = Fehlversuch, nach 5 Fehlversuchen/15 min gesperrt.
  */
 import "server-only";
 import { and, asc, count, eq, ne, sql } from "drizzle-orm";
 import { admins, sessions } from "@/db/schema";
 import { verifyPassword } from "@/lib/auth/password";
-import { writeAudit, type Db, type DbOrTx } from "@/lib/dal-core";
+import { checkLoginRateLimit, recordLoginFailure, writeAudit, type Db, type DbOrTx } from "@/lib/dal-core";
 
 export type AdminListItem = { id: number; name: string; disabled: boolean; lastLoginAt: string | null };
 
@@ -51,19 +53,31 @@ export async function setAdminDisabled(db: Db, actorId: number, targetId: number
   });
 }
 
-export type ChangePasswordResult = { ok: true } | { ok: false; reason: "wrong_password" | "missing" };
+export type ChangePasswordResult =
+  | { ok: true }
+  | { ok: false; reason: "wrong_password" | "missing" }
+  | { ok: false; reason: "rate_limited"; message: string };
 
-/** Eigenes Passwort ändern (altes Passwort nötig); andere Sitzungen werden beendet. */
+/**
+ * Eigenes Passwort ändern (altes Passwort nötig); andere Sitzungen werden beendet.
+ * `ipHash` (pseudonymisierte IP aus der DAL) für das Rate-Limit – wie beim Admin-Login.
+ */
 export async function changeOwnPassword(
   db: Db,
   adminId: number,
   currentSessionId: string,
   currentPassword: string,
   newPasswordHash: string,
+  options: { ipHash: string; now?: Date },
 ): Promise<ChangePasswordResult> {
+  const gate = await checkLoginRateLimit(db, "admin", options.ipHash, options.now);
+  if (!gate.allowed) return { ok: false, reason: "rate_limited", message: gate.message };
   const row = await db.select({ hash: admins.passwordHash }).from(admins).where(eq(admins.id, adminId)).get();
   if (!row) return { ok: false, reason: "missing" };
-  if (!(await verifyPassword(currentPassword, row.hash))) return { ok: false, reason: "wrong_password" };
+  if (!(await verifyPassword(currentPassword, row.hash))) {
+    await recordLoginFailure(db, "admin", options.ipHash, options.now);
+    return { ok: false, reason: "wrong_password" };
+  }
   await db.transaction(async (tx) => {
     await tx.update(admins).set({ passwordHash: newPasswordHash }).where(eq(admins.id, adminId));
     await tx.delete(sessions).where(and(eq(sessions.adminId, adminId), ne(sessions.id, currentSessionId)));

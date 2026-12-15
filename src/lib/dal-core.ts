@@ -239,7 +239,7 @@ export async function checkLoginRateLimit(
   const decision = decideRateLimit(await countLoginFailures(db, kind, ipHash, now));
   if (!decision.allowed) {
     console.warn("login_rate_limited", { kind, reason: decision.reason });
-    return { allowed: false, message: rateLimitMessage(decision) };
+    return { allowed: false, message: rateLimitMessage(decision, kind) };
   }
   return decision;
 }

@@ -61,8 +61,9 @@ damit `scripts/seed.ts` (tsx) sie nutzen kann. `src/lib/dal.ts` und alle Module 
   unkritisch (nur Rate-Limit-Zähler werden kurz zurückgesetzt).
 - `CODE_PEPPER` (≥ 32 Zeichen): HMAC der Gast-Codes + HKDF-Schlüssel für Druck-Codes.
   **Nie ändern, nachdem Codes erzeugt wurden** – sonst sind alle Codes ungültig und müssen neu
-  gedruckt werden. In Vercel für *Production* und *Preview* unterschiedliche Werte setzen; Preview
-  bekommt nie echte Daten.
+  gedruckt werden. *Production* und *Preview* nutzen dieselbe Turso-DB (Entscheidung Phase 4) →
+  `CODE_PEPPER` dort **identisch** setzen; Previews deshalb per Deployment Protection schützen
+  (`docs/RELEASE-CHECKLISTE.md` C).
 - Keine Secrets in Code, Logs, Tests (Testwerte stammen aus `.env.example`), Fehlermeldungen oder
   Cache-Keys.
 
@@ -471,7 +472,7 @@ manipulierter `Origin`). Regressionstests: `tests/unit/security-audit.test.ts`,
 | F6 | Seed-Texte Datenschutz/Impressum veraltet (User-Agent, 400-Tage-Obergrenze, Selbstauskunft fehlten). | niedrig | **behoben** (`scripts/seed.ts`, Platzhalter `[…]`) | E2E `access.spec.ts` (Seiten öffentlich) |
 | F7 | `npm audit`: `zod` 4.1.11 transitiv über `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-config` (GHSA-mrhx-c7xc-m3w5, Speicher-DoS bei großen Collections). Wird nur für lokale Vercel-CLI-Konfiguration genutzt, nicht mit Nutzereingaben erreichbar; eigenes `zod` ist 4.6.7. | niedrig | offen – bei Update von `@vercel/blob` erneut prüfen (ggf. `overrides`) | `npm audit --omit=dev` |
 | F8 | Pro-IP-Rate-Limit vertraut `x-real-ip`/`x-forwarded-for`; nur hinter Vercel fälschungssicher. | niedrig | dokumentiert (§4.1, §17); globale Sperre begrenzt trotzdem | `request-helpers.test.ts` |
-| F9 | Passwortwechsel prüft das aktuelle Passwort ohne Rate-Limit (nur mit gültiger Admin-Sitzung nutzbar). | niedrig | akzeptiert | – |
+| F9 | Passwortwechsel prüft das aktuelle Passwort ohne Rate-Limit (nur mit gültiger Admin-Sitzung nutzbar). | niedrig | **behoben (Phase 4)**: `changeOwnPassword` nutzt das Admin-Rate-Limit (5 Fehlversuche/15 min/IP) | `admin-admins.test.ts` (F9) |
 | F10 | Admin-Login-Sperre (50 Fehlversuche/15 min global) kann von außen ausgelöst werden → neue Admin-Logins kurz gesperrt (bestehende Sitzungen laufen weiter). | info | akzeptiert (Abwägung gegen Passwort-Raten) | `auth-rate-limit.test.ts` |
 | F11 | Admin-Exporte sind GET: eine fremde Seite kann per Top-Level-Link einen Download + Audit-Eintrag auslösen, erhält den Inhalt aber nicht (SameSite=Lax, `attachment`, CORP). | info | akzeptiert | – |
 | F12 | `households.code_hint` (letzte 2 Zeichen des Codes) im Klartext in der DB. | info | akzeptiert (Zuordnung beim Druck; Hash bleibt ohne Pepper wertlos) | – |
@@ -489,10 +490,14 @@ Cookies, Logging, Fehlerseiten, Secrets-Prüfung, kein stiller Storage-Fallback 
 ## 17. Release-Checkliste Sicherheit (Vercel)
 
 **Umgebungsvariablen** (Vercel → Settings → Environment Variables; Production und Preview getrennt)
-- [ ] `SESSION_SECRET`, `CODE_PEPPER`: je `openssl rand -base64 32`, **Production ≠ Preview**, nie
-      Beispielwerte (`readSecret()` bricht sonst ab). `CODE_PEPPER` nach dem Drucken nie mehr ändern.
-- [ ] `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN`: Production-DB **nur** im Scope „Production“;
-      Preview bekommt eine eigene DB mit Seed-/Testdaten (`SEED_ALLOW=1`), nie echte Gästedaten.
+> Ersetzt durch die konsolidierte Liste `docs/RELEASE-CHECKLISTE.md` (Phase 4). Abweichung dort:
+> Production und Preview teilen sich **eine** Turso-DB → `CODE_PEPPER` identisch, kein Seed, Preview
+> nur mit Deployment Protection, Migrationen laufen auch bei Preview-Builds.
+- [ ] `SESSION_SECRET`, `CODE_PEPPER`: je `openssl rand -base64 32`, nie Beispielwerte (`readSecret()`
+      bricht sonst ab). `CODE_PEPPER` in Production und Preview identisch (gemeinsame DB) und nach dem
+      Drucken nie mehr ändern.
+- [ ] `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN`: gemeinsame DB für Production und Preview; `SEED_ALLOW`
+      nie setzen.
 - [ ] Blob: Store als **privat** anlegen und mit dem Projekt verbinden (`BLOB_STORE_ID`/OIDC); ohne
       Verbindung schlagen Uploads bewusst fehl (kein Fallback ins Dateisystem).
 - [ ] `ADMIN_SETUP_TOKEN` (≥ 32 Zeichen) nur bis zur Erst-Einrichtung setzen, danach **löschen** und

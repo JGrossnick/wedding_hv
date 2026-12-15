@@ -68,6 +68,15 @@ describe("rateLimitMessage", () => {
     expect(msg).not.toMatch(/\bIP\b|global/i);
     expect(rateLimitMessage({ allowed: false, reason: "global", retryAfterSeconds: 30 })).toMatch(/eine Minute/);
   });
+
+  it("verweist nur Gäste auf die Einladungskarte, nicht Admins", () => {
+    const decision = { allowed: false, reason: "ip", retryAfterSeconds: 300 } as const;
+    expect(rateLimitMessage(decision, "guest")).toMatch(/Einladungskarte/);
+    const admin = rateLimitMessage(decision, "admin");
+    expect(admin).toMatch(/5 Minuten/);
+    expect(admin).not.toMatch(/Einladungskarte|Code/);
+    expect(rateLimitMessage({ allowed: false, reason: "global", retryAfterSeconds: 300 }, "admin")).not.toMatch(/Brautpaar/);
+  });
 });
 
 describe("attack economics (docs/SECURITY.md §3)", () => {

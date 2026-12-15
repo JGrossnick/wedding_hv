@@ -10,7 +10,7 @@ import { saveSettings } from "@/lib/admin/settings";
 import { hashPassword, passwordSchema } from "@/lib/auth/password";
 import { CONTENT_TAGS } from "@/lib/content";
 import { deadlineLocalToDate, toZonedOffsetIso, zonedLocalToDate } from "@/lib/datetime";
-import { audit, renewCurrentSession, requireAdmin } from "@/lib/dal";
+import { audit, currentIpHash, renewCurrentSession, requireAdmin } from "@/lib/dal";
 import { GENERIC_ERROR, VALIDATION_ERROR, fail, ok, text, zodFieldErrors, type FormState } from "@/lib/form-state";
 import { BOOL_KEYS, DATETIME_KEYS, HIDDEN_KEYS, MB_KEYS } from "./fields";
 
@@ -128,8 +128,11 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
     passwordRepeat: text(formData, "passwordRepeat"),
   });
   if (!parsed.success) return fail(VALIDATION_ERROR, zodFieldErrors(parsed.error));
-  const result = await changeOwnPassword(db, admin.adminId, admin.sessionId, parsed.data.current, await hashPassword(parsed.data.password));
+  const result = await changeOwnPassword(db, admin.adminId, admin.sessionId, parsed.data.current, await hashPassword(parsed.data.password), {
+    ipHash: await currentIpHash(),
+  });
   if (!result.ok) {
+    if (result.reason === "rate_limited") return fail(result.message);
     return result.reason === "wrong_password"
       ? fail(VALIDATION_ERROR, { current: "Das aktuelle Passwort stimmt nicht." })
       : fail(GENERIC_ERROR);

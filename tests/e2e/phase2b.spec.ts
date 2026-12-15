@@ -118,10 +118,19 @@ test("Gast mit Schreibrecht schreibt einen Blogbeitrag (mit Vorschau)", async ({
   await page.locator('a[href^="/blog/"]:not([href$="/bearbeiten"])', { hasText: title }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(page.locator("strong", { hasText: "riesig" })).toBeVisible();
+  const articleUrl = page.url();
 
-  // Gast ohne Schreibrecht: kein Editor
+  // Autor:in sieht auf der Detailseite einen Bearbeiten-Link zum eigenen Beitrag.
+  await page.getByRole("link", { name: "Beitrag bearbeiten" }).click();
+  await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+\/bearbeiten$/);
+  await expect(page.getByLabel("Titel", { exact: true })).toHaveValue(title);
+
+  // Gast ohne Schreibrecht: kein Editor, kein Bearbeiten-Link
   await page.context().clearCookies();
   await loginWithCode(page, CODES.oma);
+  await page.goto(articleUrl);
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Beitrag bearbeiten" })).toHaveCount(0);
   await page.goto("/blog/neu");
   await expect(page.getByText("nicht freigeschaltet")).toBeVisible();
 });
