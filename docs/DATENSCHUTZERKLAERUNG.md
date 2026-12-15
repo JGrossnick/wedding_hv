@@ -4,15 +4,7 @@
 **Inhalte → Datenschutz** einfügen. Vorher die Stellen in **[eckigen Klammern]** ausfüllen. Stand der
 technischen Angaben: 15.12.2026 (Funktionen in Frankfurt, Datenbank in Irland). Keine Rechtsberatung.
 
-Vor dem Einfügen prüfen:
-1. **Namen und Anschrift** der Verantwortlichen (Abschnitt 1).
-2. **Region des Foto-Speichers:** Vercel → Storage → Blob-Store → Region. Steht dort eine
-   EU-Region (z. B. Frankfurt `fra1`), den Satz in Abschnitt 6 so lassen. Steht dort eine US-Region
-   (z. B. `iad1`), den Satz in **[Klammern]** in Abschnitt 6 entsprechend anpassen.
-3. **Aufsichtsbehörde** deines Bundeslands (Abschnitt 10).
-4. **Turso:** Firmenname, Anschrift und Übermittlungsgrundlage (Abschnitt 6) in der Datenschutzerklärung
-   bzw. dem Auftragsverarbeitungsvertrag von Turso nachsehen.
-5. **Datum** am Ende.
+Noch offen: **Anschrift** und **Kontakt-E-Mail** in Abschnitt 1.
 
 ---
 
@@ -22,7 +14,7 @@ Hier erfährst du, welche Daten das sind, wozu wir sie brauchen, wer sie sieht, 
 
 ## 1. Wer ist verantwortlich?
 
-Viviane [Nachname] und Hannes [Nachname]
+Viviane Urmann und Hannes Neumann
 [Straße Hausnummer]
 [PLZ Ort]
 E-Mail: [E-Mail-Adresse]
@@ -78,8 +70,8 @@ Wenn du möchtest, dass wir deine Daten schon früher löschen, schreib uns einf
 
 Wir setzen zwei Dienstleister ein, die Daten ausschließlich in unserem Auftrag und nach unseren Weisungen verarbeiten (Auftragsverarbeitung nach Art. 28 DSGVO):
 
-- **Vercel Inc.**, 440 N Barranca Ave #4133, Covina, CA 91723, USA: Betrieb der Website und Speicherung der Fotos. Die Website wird von Servern in **Frankfurt am Main (Deutschland)** ausgeliefert. Die Fotos liegen in einem nicht öffentlichen Speicher [in der EU / in den USA – bitte Region des Blob-Stores eintragen]. Vercel ist nach dem **EU-US Data Privacy Framework** zertifiziert; für die USA besteht damit ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).
-- **Turso** ([Firmenname und Anschrift laut turso.tech/privacy-policy], USA): Datenbank, in der Einladungen, Zusagen und Beiträge gespeichert sind. Die Datenbank liegt in einem Rechenzentrum in **Irland (EU)**. Soweit im Einzelfall ein Zugriff aus den USA möglich ist (zum Beispiel für Wartung oder Support), erfolgt er auf Grundlage [der EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) / des EU-US Data Privacy Framework – bitte in den Turso-Bedingungen nachsehen].
+- **Vercel Inc.**, 440 N Barranca Ave #4133, Covina, CA 91723, USA: Betrieb der Website und Speicherung der Fotos. Die Website wird von Servern in **Frankfurt am Main (Deutschland)** ausgeliefert. Auch die Fotos liegen in einem nicht öffentlichen Speicher in **Frankfurt am Main**. Vercel ist nach dem **EU-US Data Privacy Framework** zertifiziert; für die USA besteht damit ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).
+- **Turso**, 2093 Philadelphia Pike #6336, Claymont, DE 19703, USA: Datenbank, in der Einladungen, Zusagen und Beiträge gespeichert sind. Die Datenbank liegt in einem Rechenzentrum in **Irland (EU)**. Soweit im Einzelfall ein Zugriff aus den USA möglich ist (zum Beispiel für Wartung oder Support), erfolgt er auf Grundlage des mit Turso geschlossenen Auftragsverarbeitungsvertrags und der darin vereinbarten geeigneten Garantien (Art. 46 DSGVO).
 
 Alle Verbindungen sind verschlüsselt (HTTPS bzw. TLS).
 
@@ -112,12 +104,12 @@ Wir treffen keine Entscheidungen, die ausschließlich automatisiert erfolgen, un
 
 ## 10. Beschwerderecht
 
-Wenn du der Meinung bist, dass wir mit deinen Daten nicht richtig umgehen, sprich uns gern zuerst an. Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, zum Beispiel in deinem Bundesland oder bei der für uns zuständigen Behörde: [Name der Landesdatenschutzbehörde, z. B. „Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg“].
+Wenn du der Meinung bist, dass wir mit deinen Daten nicht richtig umgehen, sprich uns gern zuerst an. Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, zum Beispiel in deinem Bundesland oder bei der für uns zuständigen Behörde: der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart, www.baden-wuerttemberg.datenschutz.de.
 
 ## 11. Änderungen
 
 Wenn sich an der Website oder an der Datenverarbeitung etwas ändert, passen wir diese Datenschutzerklärung an. Es gilt jeweils die hier veröffentlichte Fassung.
 
-Stand: [Datum]
+Stand: 15. Dezember 2026
 
 ---
