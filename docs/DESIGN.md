@@ -4,7 +4,7 @@ Hell, ruhig, elegant – abgeleitet von der „Save the Date“-Karte (Bordeaux-
 Aquarell-Blüten in Blush mit Salbeiblättern, Foto im Torbogen, viel Weiß).
 Zielgruppe schließt ältere und sehbeeinträchtigte Gäste ein → **WCAG 2.2 AA** ist Pflicht.
 
-Vorschau aller Bausteine (temporär, vor Release löschen): `/designsystem` und `/designsystem/admin` – nur mit `npm run dev` erreichbar (Production-Builds liefern 404).
+Die frühere Vorschau `/designsystem` wurde vor dem Release entfernt; die Bausteine liegen in `src/components/ui`.
 
 ## 1. Tokens (einzige Quelle: `src/app/globals.css`)
 
@@ -70,7 +70,7 @@ Die Palette ist bereits von der Karte abgeleitet. Für spätere Änderungen (z. 
 3. Kontrast prüfen (Ziel: Text ≥ 4.5:1, `line-strong`/`focus` ≥ 3:1), z. B. mit
    <https://webaim.org/resources/contrastchecker/>, und die Tabelle oben aktualisieren.
    Faustregel: Akzent muss mit Weiß **und** auf `bg` ≥ 4.5:1 haben.
-4. `/designsystem` ansehen (Farbfelder, Buttons, Formulare, Hinweise).
+4. Mit `npm run dev` Startseite, Zusage und Admin-Bereich ansehen (Farben, Buttons, Formulare, Hinweise).
 
 Schriften tauschen: in `src/app/layout.tsx` die `next/font/google`-Importe ändern; die Variablennamen
 (`--font-great-vibes`, `--font-cormorant`, `--font-source-sans`) bleiben, dann muss nichts anderes angepasst werden.

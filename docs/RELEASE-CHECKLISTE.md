@@ -6,7 +6,7 @@ Werte von Secrets gehören nie in Dateien, Chats oder Tickets.
 
 ## A. Vor dem ersten Deployment (im Repository)
 
-- [ ] Ordner **`src/app/designsystem/`** löschen (Vorschau mit Demo-Inhalten; nur in `next dev`
+- [x] Ordner **`src/app/designsystem/`** löschen (Vorschau mit Demo-Inhalten; nur in `next dev`
       erreichbar, soll aber nicht ausgeliefert werden). Danach `src/lib/designsystem.ts` und die
       Proxy-Ausnahme prüfen, `npm run check`, `npm run build` und `npm run test:e2e` grün.
 - [ ] `npm run check`, `npm run build`, `npm run test:e2e` auf `main` grün (CI).

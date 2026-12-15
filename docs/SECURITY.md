@@ -508,7 +508,7 @@ Cookies, Logging, Fehlerseiten, Secrets-Prüfung, kein stiller Storage-Fallback 
 - [ ] **Deployment Protection** für Preview-Deployments aktiv lassen bzw. einschalten (Vercel
       Authentication, „Standard Protection“) – Previews sollen nicht öffentlich sein. Production
       bleibt ohne Vercel-Schutz (Gäste melden sich per Code an).
-- [ ] Ordner `src/app/designsystem/` löschen (Vorschau, nur in `next dev` erreichbar).
+- [x] Ordner `src/app/designsystem/` löschen (Vorschau, nur in `next dev` erreichbar).
 - [ ] Function-Region EU (z. B. `fra1`), Turso- und Blob-Region EU; Regionen in die
       Datenschutzerklärung eintragen. AV-Verträge (DPA) mit Vercel und Turso prüfen.
 - [ ] Keine Vercel Web Analytics / Speed Insights / Log Drains aktivieren (Tracking, Regel 7).

@@ -142,7 +142,7 @@ test.describe("Audit Phase 3", () => {
     expect(violations).toEqual([]);
   });
 
-  test("F3: Design-System-Vorschau ist im Production-Build nicht erreichbar", async ({ request }) => {
+  test("F3: Design-System-Vorschau ist entfernt (nicht erreichbar)", async ({ request }) => {
     for (const p of ["/designsystem", "/designsystem/admin"]) {
       const res = await request.get(p, { maxRedirects: 0 });
       const body = await res.text();

@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isDesignsystemEnabled } from "@/lib/designsystem";
 import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
 import { ImageRejectedError, processImage } from "@/lib/uploads/image";
 import { escapeCsvCell } from "@/lib/stats/csv";
@@ -88,15 +87,6 @@ describe("F2: Security-Header inkl. CSP", () => {
     ]) {
       expect(keys).toContain(k);
     }
-  });
-});
-
-describe("F3: Design-System-Vorschau nur in next dev", () => {
-  it("Production-Builds (auch Preview / next start) → aus", () => {
-    expect(isDesignsystemEnabled({ NODE_ENV: "development" })).toBe(true);
-    expect(isDesignsystemEnabled({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(false);
-    expect(isDesignsystemEnabled({ NODE_ENV: "production" })).toBe(false);
-    expect(isDesignsystemEnabled({ NODE_ENV: "test" })).toBe(false);
   });
 });
 
