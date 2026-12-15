@@ -117,6 +117,7 @@ export async function updateHousehold(db: Db, id: number, version: number, input
       return { ok: false, reason: exists ? "conflict" : "missing" } as const;
     }
     await setInvitations(tx, id, input.eventIds);
+    await bumpResponseVersion(tx, id);
     return { ok: true, version: updated[0].version } as const;
   });
 }
@@ -158,6 +159,20 @@ export async function deleteHousehold(db: DbOrTx, id: number): Promise<boolean> 
 /** Version +1 (z. B. nach Änderungen an Personen), damit offene Formulare einen Konflikt melden. */
 async function bumpVersion(db: DbOrTx, householdId: number) {
   await db.update(households).set({ version: sql`${households.version} + 1` }).where(eq(households.id, householdId));
+  await bumpResponseVersion(db, householdId);
+}
+
+/**
+ * Zählt auch die Version des Zusage-Formulars hoch. Sonst würde ein beim Gast noch offenes
+ * Formular eine Admin-Änderung (z. B. Essenswunsch, Einladungen) beim Speichern still
+ * überschreiben – so meldet es einen Konflikt und zeigt nach dem Neuladen den neuen Stand.
+ * Gibt es noch keine Antwort, entsteht eine leere Zeile (submittedAt bleibt null = „offen“).
+ */
+async function bumpResponseVersion(db: DbOrTx, householdId: number) {
+  await db
+    .insert(householdResponses)
+    .values({ householdId, version: 1 })
+    .onConflictDoUpdate({ target: householdResponses.householdId, set: { version: sql`${householdResponses.version} + 1` } });
 }
 
 export async function addGuest(db: Db, householdId: number, input: GuestInput): Promise<number | null> {

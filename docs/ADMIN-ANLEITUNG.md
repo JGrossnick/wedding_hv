@@ -167,8 +167,8 @@ Texte schreibst du in **Markdown**: `**fett**`, `*kursiv*`, `## Überschrift`, `
 - Bildunterschrift und Album kannst du nachträglich ändern; Fotos lassen sich löschen (inkl. Datei).
 - Eigene Fotos lädst du über **Fotos hochladen** hoch – sie sind sofort freigegeben.
 - Hochgeladene Fotos werden automatisch verkleinert; Standortdaten (GPS) und Kameradaten werden entfernt.
-- iPhone-Fotos (HEIC) klappen am besten direkt vom iPhone/Safari aus. Von Android/Windows aus bitte als
-  JPEG speichern.
+- iPhone-Fotos (HEIC) funktionieren von allen Geräten aus. Große HEIC-Dateien (über ca. 3,8 MB) kann
+  nur Safari selbst verkleinern; von Android/Windows aus solche Fotos bitte als JPEG speichern.
 
 ## 11. Zusagen verfolgen und Catering-Export
 

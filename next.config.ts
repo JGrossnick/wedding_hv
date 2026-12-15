@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4mb",
     },
   },
-  serverExternalPackages: ["@libsql/client", "sharp"],
+  serverExternalPackages: ["@libsql/client", "sharp", "heic-decode", "libheif-js"],
   turbopack: {
     rules: {
       "*.css": {

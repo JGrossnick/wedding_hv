@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { events, guests, householdEvents, householdResponses, households, rsvps } from "@/db/schema";
 import type { Db } from "@/lib/dal-core";
 import { loadRsvpView, saveRsvp } from "@/lib/rsvp/store";
+import { addGuest, updateGuest, updateHousehold } from "@/lib/admin/households";
 import type { RsvpSubmission } from "@/lib/rsvp/types";
 import { createTestDb } from "./helpers/test-db";
 
@@ -96,6 +97,34 @@ describe("saveRsvp", () => {
     expect(view).toMatchObject({ version: 2, message: "Handy 1" });
     expect(view?.guests[0].answers[eFeier]).toBe("zugesagt");
     expect(view?.guests[0].diet).toBe("vegan");
+  });
+
+  it("Admin ändert eine Person, während das Gast-Formular offen ist → Konflikt statt Überschreiben", async () => {
+    await save(submission());
+    const opened = (await loadRsvpView(db, hA))!.version;
+    expect(await updateGuest(db, hA, gAnna, { firstName: "Anna", lastName: "", isChild: false, isCompanion: false, diet: "pescetarisch" })).toBe(true);
+    const stale = await save(submission({ version: opened }));
+    expect(stale).toMatchObject({ ok: false, code: "conflict" });
+    expect((await loadRsvpView(db, hA))?.guests[0].diet).toBe("pescetarisch");
+    // Nach dem Neuladen klappt das Speichern wieder.
+    const fresh = (await loadRsvpView(db, hA))!.version;
+    expect(await save(submission({ version: fresh }))).toMatchObject({ ok: true });
+  });
+
+  it("Admin-Änderung auch vor der ersten Antwort (Version 0) → Konflikt", async () => {
+    expect(await addGuest(db, hA, { firstName: "Carl", lastName: "", isChild: false, isCompanion: false, diet: "standard" })).not.toBeNull();
+    expect(await save(submission({ version: 0 }))).toMatchObject({ ok: false, code: "conflict" });
+  });
+
+  it("Admin ändert Einladungen/Haushalt → offenes Formular meldet Konflikt", async () => {
+    await save(submission());
+    const opened = (await loadRsvpView(db, hA))!.version;
+    const h = await db.select().from(households).where(eq(households.id, hA)).get();
+    const r = await updateHousehold(db, hA, h!.version, {
+      displayName: "A", notes: null, canPost: false, canUpload: false, maxCompanions: 0, childrenAllowed: false, eventIds: [eFeier, eInfo],
+    });
+    expect(r.ok).toBe(true);
+    expect(await save(submission({ version: opened }))).toMatchObject({ ok: false, code: "conflict" });
   });
 
   it("Konflikt auch bei gleichzeitiger ERSTER Antwort (Version 0)", async () => {

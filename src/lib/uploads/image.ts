@@ -34,7 +34,24 @@ export function detectImageKind(buf: Uint8Array): ImageKind | null {
   return null;
 }
 
-const SHARP_FORMATS = new Set(["jpeg", "png", "webp", "heif"]);
+const SHARP_FORMATS = new Set(["jpeg", "png", "webp", "heif", "raw"]);
+
+type SharpSource = { input: Buffer; options: { raw?: { width: number; height: number; channels: 4 } } };
+
+/**
+ * Dekodiert das erste (Haupt-)Bild einer HEIC-Datei zu RGBA-Rohpixeln (libheif als WebAssembly,
+ * erst bei Bedarf geladen). Die Größe wird VOR dem Dekodieren geprüft (Dekompressionsbombe).
+ * Drehung (irot) wendet libheif selbst an; EXIF/GPS gibt es in Rohpixeln nicht.
+ */
+async function decodeHeic(input: Buffer): Promise<SharpSource> {
+  const { default: decode } = await import("heic-decode");
+  const images = await decode.all({ buffer: input });
+  const first = images[0];
+  if (!first) throw new ImageRejectedError("decode");
+  if (first.width * first.height > MAX_INPUT_PIXELS) throw new ImageRejectedError("too_large_pixels");
+  const { width, height, data } = await first.decode();
+  return { input: Buffer.from(data.buffer, data.byteOffset, data.byteLength), options: { raw: { width, height, channels: 4 } } };
+}
 
 export class ImageRejectedError extends Error {
   constructor(public readonly reason: "type" | "decode" | "too_large_pixels") {
@@ -52,13 +69,24 @@ export type ProcessedImage = {
 
 /** Prüft und codiert ein Bild neu (WebP, Hauptbild + Vorschau, ohne Metadaten). */
 export async function processImage(input: Buffer, options: { maxEdge?: number; thumbEdge?: number } = {}): Promise<ProcessedImage> {
-  if (!detectImageKind(input)) throw new ImageRejectedError("type");
+  const kind = detectImageKind(input);
+  if (!kind) throw new ImageRejectedError("type");
   const maxEdge = options.maxEdge ?? FULL_MAX_EDGE;
   const thumbEdge = options.thumbEdge ?? THUMB_MAX_EDGE;
 
+  // HEIC (iPhone): sharp kann HEVC nicht dekodieren → vorher in Rohpixel umwandeln.
+  // Chrome/Android/Windows schicken HEIC unverändert, nur Safari wandelt selbst in JPEG um.
+  let source: SharpSource;
+  try {
+    source = kind === "heic" ? await decodeHeic(input) : { input, options: {} };
+  } catch (error) {
+    if (error instanceof ImageRejectedError) throw error;
+    throw new ImageRejectedError("decode");
+  }
+
   let meta: Metadata;
   try {
-    meta = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" }).metadata();
+    meta = await sharp(source.input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", ...source.options }).metadata();
   } catch (error) {
     if (error instanceof Error && /pixel limit/i.test(error.message)) throw new ImageRejectedError("too_large_pixels");
     throw new ImageRejectedError("decode");
@@ -67,7 +95,7 @@ export async function processImage(input: Buffer, options: { maxEdge?: number; t
   if ((meta.width ?? 0) * (meta.height ?? 0) > MAX_INPUT_PIXELS) throw new ImageRejectedError("too_large_pixels");
 
   const base = () =>
-    sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" })
+    sharp(source.input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", ...source.options })
       .rotate() // EXIF-Ausrichtung anwenden, bevor die Metadaten wegfallen
       .toColourspace("srgb");
   try {

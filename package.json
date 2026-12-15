@@ -23,6 +23,7 @@
     "@libsql/client": "^0.18.0",
     "@vercel/blob": "^2.9.0",
     "drizzle-orm": "^0.45.4",
+    "heic-decode": "^2.1.0",
     "jose": "^6.3.1",
     "next": "16.5.1",
     "qrcode": "^1.5.4",
