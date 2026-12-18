@@ -7,7 +7,13 @@ import { useCallback, useEffect, useId, useRef, useState, type FocusEvent } from
  * - Button mit `aria-expanded` / `aria-controls`
  * - beim Öffnen Fokus auf den ersten Link im Panel
  * - Escape schließt und setzt den Fokus zurück auf den Button
- * - Fokus verlässt das Menü (Tab/Klick daneben) → schließt
+ * - Fokus wandert per Tastatur aus dem Menü (Tab) → schließt
+ * - Tippen/Klicken neben Menü und Button → schließt
+ *
+ * Wichtig für iPhones (Safari und Chrome, beide WebKit): Links bekommen beim Antippen keinen
+ * Fokus; der Fokus verlässt das Menü dann mit `relatedTarget = null`, noch bevor der Klick
+ * ausgelöst wird. Ein Blur ohne neues Ziel darf das Menü deshalb nicht schließen – sonst
+ * verschwindet das Menü unter dem Finger und die Navigation findet nicht statt.
  */
 export function useDisclosureMenu() {
   const [open, setOpen] = useState(false);
@@ -29,13 +35,22 @@ export function useDisclosureMenu() {
         close(true);
       }
     };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && !panelRef.current?.contains(target) && !buttonRef.current?.contains(target)) close();
+    };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open, close]);
 
-  /** Am umschließenden Element anbringen: schließt, wenn der Fokus hinauswandert. */
+  /** Am umschließenden Element anbringen: schließt, wenn der Fokus per Tastatur hinauswandert. */
   const onContainerBlur = (event: FocusEvent<HTMLElement>) => {
-    if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+    const next = event.relatedTarget as Node | null;
+    if (open && next && !event.currentTarget.contains(next)) setOpen(false);
   };
 
   return {
